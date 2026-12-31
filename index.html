@@ -11,7 +11,9 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 
 /* Vignettes & Overlays */
 #fxFlash{position:fixed;inset:0;pointer-events:none;background:#fff;opacity:0;transition:opacity 0.12s;z-index:8}
-#fxDamage{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 90px rgba(210,20,30,0.9);opacity:0;transition:opacity 0.18s;z-index:7}
+#fxVignette{position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse at center, transparent 52%, rgba(2,4,8,0.68) 100%)}
+#fxGrain{position:fixed;inset:0;pointer-events:none;z-index:5;opacity:0.055;background-image:repeating-radial-gradient(circle at 17% 32%, rgba(255,255,255,0.4) 0 1px, transparent 1px 3px)}
+#fxDamage{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 110px rgba(210,18,28,0.92);opacity:0;transition:opacity 0.18s;z-index:7}
 #scopeOverlay{position:fixed;inset:0;pointer-events:none;display:none;z-index:6;
   background:radial-gradient(circle at center, transparent 28%, rgba(0,0,0,0.96) 31%)}
 #scopeOverlay::before,#scopeOverlay::after{content:"";position:absolute;background:rgba(160,220,255,0.65)}
@@ -30,7 +32,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 
 /* HUD Layer */
 #hud{position:fixed;inset:0;pointer-events:none;z-index:10;display:none}
-.hud-box{background:rgba(10,14,22,0.72);border:1px solid rgba(130,180,220,0.28);backdrop-filter:blur(4px);border-radius:8px;padding:6px 10px}
+.hud-box{background:rgba(8,11,17,0.58);border:1px solid rgba(140,185,220,0.22);backdrop-filter:blur(5px);border-radius:7px;padding:5px 9px}
 
 /* Top-Left Clock & Day */
 #topLeft{position:absolute;top:10px;left:12px;display:flex;flex-direction:column;gap:5px;min-width:168px}
@@ -52,7 +54,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 .bar-bg{height:8px;background:rgba(255,255,255,0.12);border-radius:4px;overflow:hidden;position:relative}
 .bar-fill{height:100%;transition:width 0.12s}
 #bossHpFill{background:linear-gradient(90deg,#b81424,#ff4d5a);width:100%}
-#subtitles{display:none;background:rgba(8,10,16,0.84);border-left:3px solid #66ccff;padding:6px 12px;border-radius:6px;font-size:13px;color:#f0f6ff;max-width:420px;line-height:1.35}
+#subtitles{display:none;position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(6,9,14,0.78);border-left:3px solid #66ccff;padding:6px 13px;border-radius:6px;font-size:12px;color:#eef6ff;max-width:46vw;line-height:1.35;z-index:12;text-align:left;backdrop-filter:blur(4px)}
 #subtitles.warn{border-left-color:#ff4757;color:#ffd6da}
 #dirWarn{display:none;background:rgba(180,24,36,0.88);padding:3px 10px;border-radius:12px;font-size:12px;font-weight:800;letter-spacing:0.4px}
 
@@ -90,9 +92,9 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 #wpnName{font-size:13px;font-weight:800;color:#fff}
 #wpnAmmo{font-size:18px;font-weight:900;color:#8ad8ff;font-variant-numeric:tabular-nums}
 .ctrl-grid{display:grid;grid-template-columns:repeat(3,auto);gap:8px;align-items:end}
-.act-btn{width:54px;height:54px;border-radius:50%;background:rgba(18,26,38,0.82);border:2px solid rgba(150,200,240,0.42);color:#eef6ff;font-size:11px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;line-height:1.1;text-align:center}
+.act-btn{width:46px;height:46px;border-radius:50%;background:rgba(12,18,28,0.62);border:1.5px solid rgba(150,200,240,0.34);color:#eef6ff;font-size:10px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;line-height:1.1;text-align:center;backdrop-filter:blur(3px)}
 .act-btn:active,.act-btn.active{background:rgba(50,120,180,0.9);border-color:#9de0ff}
-#btnFire{width:76px;height:76px;background:rgba(195,42,48,0.85);border:3px solid rgba(255,155,160,0.88);font-size:13px;letter-spacing:0.5px}
+#btnFire{width:68px;height:68px;background:rgba(185,34,42,0.78);border:2.5px solid rgba(255,155,160,0.82);font-size:12px;letter-spacing:0.6px}
 #btnFire:active,#btnFire.firing{background:rgba(240,62,68,0.96);transform:scale(0.95)}
 #btnInteract{display:none;width:auto;min-width:128px;height:44px;border-radius:22px;padding:0 14px;background:rgba(36,138,96,0.92);border-color:#80ffbe;font-size:12px}
 
@@ -151,6 +153,8 @@ body.mirror-hud #lookZone{right:auto;left:0}
 </head>
 <body>
 <canvas id="gameCanvas"></canvas>
+<div id="fxVignette"></div>
+<div id="fxGrain"></div>
 <div id="fxFlash"></div>
 <div id="fxDamage"></div>
 <div id="scopeOverlay"></div>
@@ -190,8 +194,8 @@ body.mirror-hud #lookZone{right:auto;left:0}
       <div class="bar-bg"><div id="bossHpFill" class="bar-fill"></div></div>
     </div>
     <div id="dirWarn">⚠ ОПАСНОСТЬ</div>
-    <div id="subtitles"></div>
   </div>
+  <div id="subtitles"></div>
 
   <div id="topRight">
     <canvas id="minimap" width="98" height="98"></canvas>
@@ -668,163 +672,306 @@ window.SFX = (function(){
 
 </script>
 <script>
-// 3D World, Procedural Textures, Intro Rooftop, School №17 & Models — Three.js
+// 3D World v1.1 — Full PBR & Soviet Post-Apocalyptic Atmosphere Overhaul (Three.js)
 window.WORLD = (function(){
   let scene, camera, renderer;
   let sunLight, hemiLight, flashLight, floodLight, nodeLight, muzzleLight;
-  let introGroup, mainGroup, viewGroup, weaponMesh, skyDome, moonMesh, moonHalo, ashPoints;
-  let clockFaceMat, nodeCoreMesh;
+  let introGroup, mainGroup, viewGroup, weaponMesh, muzzleStar, skyDome, skyMat, moonMesh, moonHalo, ashPoints, rainPoints, dustPoints;
+  let nodeCoreMesh, roofBeacon;
   let barricadeMeshes = [];
   let interactables = [];
   let sortieMarkers = [];
   let tracers = [];
   let particles = [];
-  let colliders = []; // {minX, maxX, minZ, maxZ}
+  let shells = [];
+  let corpses = [];
+  let decals = [];
+  let colliders = [];
   let introRefs = {};
+  let qualityMode = "high";
+  let rainEnabled = true;
 
-  function makeCanvasTex(w, h, fn, repeatX, repeatY){
+  function makeCanvasTex(w, h, fn, rx, ry){
     const c = document.createElement("canvas");
     c.width = w; c.height = h;
     const g = c.getContext("2d");
     fn(g, w, h);
     const t = new THREE.CanvasTexture(c);
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    if (repeatX) t.repeat.set(repeatX, repeatY || repeatX);
+    if (rx) t.repeat.set(rx, ry || rx);
+    t.anisotropy = 4;
     return t;
   }
 
   function createTextures(){
-    const brick = makeCanvasTex(128, 128, (g, w, h)=>{
-      g.fillStyle = "#5a453c"; g.fillRect(0,0,w,h);
-      g.fillStyle = "#3a2d28";
+    // 1. Weathered Soviet Ochre-Red Brick + Bump
+    const brick = makeCanvasTex(256, 256, (g, w, h)=>{
+      g.fillStyle = "#5f4339"; g.fillRect(0,0,w,h);
       for (let y = 0; y < h; y += 16) {
-        g.fillRect(0, y, w, 2);
-        const off = (y/16)%2 ? 16 : 0;
-        for (let x = off; x < w; x += 32) g.fillRect(x, y, 2, 16);
+        const off = ((y/16)%2) * 20;
+        for (let x = -20; x < w; x += 40) {
+          const shade = (Math.random() - 0.5) * 24;
+          const r = Math.min(255, Math.max(40, 102 + shade));
+          const gr = Math.min(255, Math.max(30, 68 + shade * 0.7));
+          const b = Math.min(255, Math.max(25, 56 + shade * 0.6));
+          g.fillStyle = "rgb(" + (r|0) + "," + (gr|0) + "," + (b|0) + ")";
+          g.fillRect(x + off + 2, y + 2, 36, 12);
+        }
       }
-      for (let i = 0; i < 90; i++) {
-        g.fillStyle = Math.random()>0.5 ? "rgba(0,0,0,0.14)" : "rgba(255,210,180,0.08)";
-        g.fillRect(Math.random()*w, Math.random()*h, 12, 8);
+      // Grime & water streaks
+      for (let i = 0; i < 45; i++) {
+        g.fillStyle = "rgba(18,16,14," + (0.08 + Math.random()*0.18) + ")";
+        g.fillRect(Math.random()*w, Math.random()*h, 6+Math.random()*18, 16+Math.random()*45);
       }
-    }, 6, 3);
+    }, 5, 3);
 
-    const concrete = makeCanvasTex(128, 128, (g, w, h)=>{
-      g.fillStyle = "#484d52"; g.fillRect(0,0,w,h);
-      for (let i = 0; i < 160; i++) {
-        g.fillStyle = Math.random()>0.5 ? "rgba(20,22,26,0.18)" : "rgba(200,210,220,0.08)";
-        g.fillRect(Math.random()*w, Math.random()*h, 8+Math.random()*14, 6+Math.random()*10);
+    const brickBump = makeCanvasTex(256, 256, (g, w, h)=>{
+      g.fillStyle = "#222"; g.fillRect(0,0,w,h);
+      g.fillStyle = "#ccc";
+      for (let y = 0; y < h; y += 16) {
+        const off = ((y/16)%2) * 20;
+        for (let x = -20; x < w; x += 40) g.fillRect(x + off + 2, y + 2, 36, 12);
       }
-      g.strokeStyle = "rgba(20,24,28,0.45)"; g.lineWidth = 2;
-      g.strokeRect(2,2,w-4,h-4);
-    }, 4, 4);
+    }, 5, 3);
 
-    const asphalt = makeCanvasTex(128, 128, (g, w, h)=>{
-      g.fillStyle = "#262a2e"; g.fillRect(0,0,w,h);
-      for (let i = 0; i < 320; i++) {
-        const v = 28 + Math.floor(Math.random()*30);
+    // 2. Cracked Wet Asphalt + Bump
+    const asphalt = makeCanvasTex(512, 512, (g, w, h)=>{
+      g.fillStyle = "#23272c"; g.fillRect(0,0,w,h);
+      for (let i = 0; i < 3600; i++) {
+        const v = 24 + Math.floor(Math.random()*34);
         g.fillStyle = "rgb("+v+","+(v+2)+","+(v+5)+")";
-        g.fillRect(Math.random()*w, Math.random()*h, 3, 3);
+        g.fillRect(Math.random()*w, Math.random()*h, 2+Math.random()*3, 2+Math.random()*3);
       }
-      // Subtle yellow tram/road stripe accent
-      g.fillStyle = "rgba(210,175,60,0.18)";
-      g.fillRect(0, h-10, w, 4);
-    }, 18, 18);
-
-    const blueClock = makeCanvasTex(256, 256, (g, w, h)=>{
-      g.fillStyle = "#0b1a2e"; g.fillRect(0,0,w,h);
-      g.beginPath(); g.arc(128,128,116,0,Math.PI*2);
-      g.fillStyle = "#16508a"; g.fill();
-      g.lineWidth = 10; g.strokeStyle = "#72c4ff"; g.stroke();
-      g.strokeStyle = "#d9f2ff"; g.lineWidth = 6;
-      for (let i = 0; i < 12; i++) {
-        const a = i * Math.PI / 6;
+      // Cracks
+      g.strokeStyle = "rgba(10,12,15,0.75)"; g.lineWidth = 2;
+      for (let c = 0; c < 10; c++) {
         g.beginPath();
-        g.moveTo(128 + Math.cos(a)*86, 128 + Math.sin(a)*86);
-        g.lineTo(128 + Math.cos(a)*104, 128 + Math.sin(a)*104);
+        let cx = Math.random()*w, cy = Math.random()*h;
+        g.moveTo(cx, cy);
+        for (let s = 0; s < 6; s++) { cx += (Math.random()-0.5)*55; cy += (Math.random()-0.5)*55; g.lineTo(cx, cy); }
         g.stroke();
       }
-      // Clock hands pointing 06:00
-      g.lineWidth = 9; g.strokeStyle = "#ffffff";
-      g.beginPath(); g.moveTo(128,128); g.lineTo(128,50); g.stroke();
-      g.beginPath(); g.moveTo(128,128); g.lineTo(128,186); g.stroke();
-      g.fillStyle = "#9de0ff"; g.font = "bold 26px sans-serif"; g.textAlign = "center";
-      g.fillText("№ 17", 128, 224);
+      // Faded yellow Soviet road markings
+      g.fillStyle = "rgba(210,170,55,0.22)";
+      g.fillRect(0, h*0.48, w, 10);
+      g.fillStyle = "rgba(25,35,28,0.25)";
+      for (let i = 0; i < 18; i++) g.fillRect(Math.random()*w, Math.random()*h, 28, 14);
+    }, 14, 14);
+
+    const asphaltBump = makeCanvasTex(256, 256, (g, w, h)=>{
+      g.fillStyle = "#808080"; g.fillRect(0,0,w,h);
+      for (let i = 0; i < 1500; i++) {
+        const v = 90 + Math.floor(Math.random()*70);
+        g.fillStyle = "rgb("+v+","+v+","+v+")";
+        g.fillRect(Math.random()*w, Math.random()*h, 2, 2);
+      }
+    }, 14, 14);
+
+    // 3. Soviet Panelka Facade (Precast slabs + balconies + broken/dimly-lit windows!)
+    const panelka = makeCanvasTex(512, 512, (g, w, h)=>{
+      g.fillStyle = "#5b6168"; g.fillRect(0,0,w,h);
+      // Concrete slab seams
+      g.strokeStyle = "#353a40"; g.lineWidth = 4;
+      for (let y = 0; y < h; y += 64) { g.beginPath(); g.moveTo(0,y); g.lineTo(w,y); g.stroke(); }
+      for (let x = 0; x < w; x += 64) { g.beginPath(); g.moveTo(x,0); g.lineTo(x,h); g.stroke(); }
+      // Weathering grime
+      for (let i = 0; i < 80; i++) {
+        g.fillStyle = "rgba(22,25,28," + (0.08 + Math.random()*0.15) + ")";
+        g.fillRect(Math.random()*w, Math.random()*h, 24+Math.random()*36, 18+Math.random()*48);
+      }
+      // Windows grid
+      for (let row = 0; row < 8; row++) {
+        for (let col = 0; col < 8; col++) {
+          const wx = col * 64 + 14, wy = row * 64 + 14;
+          const rnd = Math.random();
+          if (rnd < 0.09) g.fillStyle = "#d99d4a"; // rare eerie warm lit apartment
+          else if (rnd < 0.14) g.fillStyle = "#3c6a8c"; // cold TV glow
+          else g.fillStyle = "#161b22"; // dark/broken window
+          g.fillRect(wx, wy, 36, 34);
+          g.strokeStyle = "#7a828c"; g.lineWidth = 2;
+          g.strokeRect(wx, wy, 36, 34);
+          g.beginPath(); g.moveTo(wx+18, wy); g.lineTo(wx+18, wy+34); g.moveTo(wx, wy+17); g.lineTo(wx+36, wy+17); g.stroke();
+          // Balcony slab on alternate columns
+          if (col % 2 === 1) {
+            g.fillStyle = "#484e54";
+            g.fillRect(wx - 6, wy + 22, 48, 20);
+            g.strokeStyle = "#2b3036"; g.strokeRect(wx - 6, wy + 22, 48, 20);
+          }
+        }
+      }
     }, 1, 1);
 
-    const wood = makeCanvasTex(128, 128, (g, w, h)=>{
-      g.fillStyle = "#6e4e32"; g.fillRect(0,0,w,h);
-      g.fillStyle = "#47311e";
-      for (let y = 0; y < h; y += 22) g.fillRect(0, y, w, 3);
-      for (let i = 0; i < 60; i++) {
-        g.fillStyle = "rgba(0,0,0,0.12)";
-        g.fillRect(0, Math.random()*h, w, 2);
+    // 4. Concrete Plaster
+    const concrete = makeCanvasTex(256, 256, (g, w, h)=>{
+      g.fillStyle = "#525860"; g.fillRect(0,0,w,h);
+      for (let i = 0; i < 400; i++) {
+        g.fillStyle = Math.random()>0.5 ? "rgba(18,20,24,0.16)" : "rgba(215,222,230,0.08)";
+        g.fillRect(Math.random()*w, Math.random()*h, 10+Math.random()*22, 8+Math.random()*16);
       }
-    }, 2, 2);
+      g.strokeStyle = "rgba(22,26,30,0.4)"; g.lineWidth = 3; g.strokeRect(2,2,w-4,h-4);
+    }, 3, 3);
 
-    return { brick, concrete, asphalt, blueClock, wood };
+    // 5. Hazard Barricade Wood + Rust
+    const wood = makeCanvasTex(256, 256, (g, w, h)=>{
+      g.fillStyle = "#6b4c2e"; g.fillRect(0,0,w,h);
+      g.fillStyle = "#3f2a17";
+      for (let y = 0; y < h; y += 32) { g.fillRect(0, y, w, 4); }
+      for (let i = 0; i < 120; i++) { g.fillStyle = "rgba(0,0,0,0.15)"; g.fillRect(0, Math.random()*h, w, 2); }
+      // Hazard yellow/black stripe along top
+      g.fillStyle = "#d9a226"; g.fillRect(0, 8, w, 24);
+      g.fillStyle = "#181818";
+      for (let x = -32; x < w + 32; x += 36) {
+        g.beginPath(); g.moveTo(x, 8); g.lineTo(x+18, 8); g.lineTo(x+6, 32); g.lineTo(x-12, 32); g.closePath(); g.fill();
+      }
+    }, 2, 1);
+
+    // 6. Glowing Blue Clock («Синие часы» Школы № 17)
+    const blueClock = makeCanvasTex(256, 256, (g, w, h)=>{
+      g.fillStyle = "#081424"; g.fillRect(0,0,w,h);
+      const rad = g.createRadialGradient(128,128,20,128,128,120);
+      rad.addColorStop(0, "#2480cc"); rad.addColorStop(0.75, "#0f3d6e"); rad.addColorStop(1, "#07182b");
+      g.beginPath(); g.arc(128,128,118,0,Math.PI*2); g.fillStyle = rad; g.fill();
+      g.lineWidth = 10; g.strokeStyle = "#85d4ff"; g.stroke();
+      g.strokeStyle = "#e6f7ff"; g.lineWidth = 6;
+      for (let i = 0; i < 12; i++) {
+        const a = i * Math.PI / 6;
+        g.beginPath(); g.moveTo(128 + Math.cos(a)*86, 128 + Math.sin(a)*86); g.lineTo(128 + Math.cos(a)*106, 128 + Math.sin(a)*106); g.stroke();
+      }
+      g.lineWidth = 9; g.strokeStyle = "#ffffff";
+      g.beginPath(); g.moveTo(128,128); g.lineTo(128,48); g.stroke();
+      g.strokeStyle = "#ff6670";
+      g.beginPath(); g.moveTo(128,128); g.lineTo(128,188); g.stroke();
+      g.fillStyle = "#bce8ff"; g.font = "bold 28px sans-serif"; g.textAlign = "center";
+      g.fillText("№ 17", 128, 226);
+    }, 1, 1);
+
+    // 7. School Entrance Sign «ШКОЛА № 17 • СЕВЕРСК»
+    const schoolSign = makeCanvasTex(512, 128, (g, w, h)=>{
+      g.fillStyle = "#18283c"; g.fillRect(0,0,w,h);
+      g.strokeStyle = "#7cc8ff"; g.lineWidth = 8; g.strokeRect(8,8,w-16,h-16);
+      g.fillStyle = "#eef7ff"; g.font = "900 54px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText("ШКОЛА № 17", w/2, h/2 - 8);
+      g.fillStyle = "#85c7f2"; g.font = "700 20px sans-serif";
+      g.fillText("СЕВЕРСК • УБЕЖИЩЕ СВЯЗИ", w/2, h/2 + 34);
+    }, 1, 1);
+
+    // 8. Soft Radial Glow Sprite (for streetlamps, muzzle flash, moon halo)
+    const glowSprite = makeCanvasTex(128, 128, (g, w, h)=>{
+      const gr = g.createRadialGradient(64,64,4,64,64,62);
+      gr.addColorStop(0, "rgba(255,255,255,1)");
+      gr.addColorStop(0.3, "rgba(255,235,190,0.55)");
+      gr.addColorStop(1, "rgba(255,200,150,0)");
+      g.fillStyle = gr; g.fillRect(0,0,w,h);
+    }, 1, 1);
+
+    // 9. Patchy Dead Grass / Dirt
+    const grass = makeCanvasTex(256, 256, (g, w, h)=>{
+      g.fillStyle = "#2b3324"; g.fillRect(0,0,w,h);
+      for (let i = 0; i < 1800; i++) {
+        g.fillStyle = Math.random()>0.4 ? "rgba(65,78,45,0.45)" : "rgba(42,35,28,0.5)";
+        g.fillRect(Math.random()*w, Math.random()*h, 3, 7);
+      }
+    }, 8, 8);
+
+    return { brick, brickBump, asphalt, asphaltBump, panelka, concrete, wood, blueClock, schoolSign, glowSprite, grass };
   }
 
   function init(canvas){
     scene = new THREE.Scene();
     scene.background = new THREE.Color(0x0b1220);
-    scene.fog = new THREE.FogExp2(0x0b1220, 0.022);
+    scene.fog = new THREE.FogExp2(0x0b1220, 0.018);
 
-    camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 260);
+    camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.08, 280);
     scene.add(camera);
 
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-    hemiLight = new THREE.HemisphereLight(0x8aa8c8, 0x262930, 0.65);
+    hemiLight = new THREE.HemisphereLight(0x9ab8d8, 0x26282e, 0.6);
     scene.add(hemiLight);
 
-    sunLight = new THREE.DirectionalLight(0xffd2a6, 0.85);
-    sunLight.position.set(40, 65, 30);
+    sunLight = new THREE.DirectionalLight(0xffd2a6, 1.0);
+    sunLight.position.set(38, 62, 34);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(1024, 1024);
+    sunLight.shadow.camera.near = 10;
+    sunLight.shadow.camera.far = 150;
+    const d = 48;
+    sunLight.shadow.camera.left = -d; sunLight.shadow.camera.right = d;
+    sunLight.shadow.camera.top = d; sunLight.shadow.camera.bottom = -d;
     scene.add(sunLight);
 
-    // Player tactical flashlight attached to camera
-    flashLight = new THREE.SpotLight(0xfff5e4, 2.4, 48, Math.PI / 4.8, 0.45, 1.2);
-    flashLight.position.set(0.15, -0.1, 0);
-    flashLight.target.position.set(0, -0.15, -10);
+    // Tactical Flashlight with soft cone & shadow
+    flashLight = new THREE.SpotLight(0xfff4e0, 2.8, 52, Math.PI / 4.4, 0.55, 1.15);
+    flashLight.position.set(0.16, -0.08, 0);
+    flashLight.target.position.set(0, -0.14, -12);
+    flashLight.castShadow = true;
+    flashLight.shadow.mapSize.set(512, 512);
     camera.add(flashLight);
     camera.add(flashLight.target);
 
-    muzzleLight = new THREE.PointLight(0xffaa44, 0, 12);
-    muzzleLight.position.set(0.25, -0.15, -0.8);
+    muzzleLight = new THREE.PointLight(0xffaa33, 0, 16);
+    muzzleLight.position.set(0.24, -0.12, -0.95);
     camera.add(muzzleLight);
 
     const tex = createTextures();
 
+    // Gradient Sky Dome
+    skyMat = new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false, fog: false,
+      uniforms: {
+        topColor:    { value: new THREE.Color(0x0b1628) },
+        bottomColor: { value: new THREE.Color(0x2c3c52) }
+      },
+      vertexShader: "varying vec3 vPos; void main(){ vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      fragmentShader: "uniform vec3 topColor; uniform vec3 bottomColor; varying vec3 vPos; void main(){ float h = clamp((normalize(vPos).y + 0.08) * 1.4, 0.0, 1.0); gl_FragColor = vec4(mix(bottomColor, topColor, pow(h, 0.7)), 1.0); }"
+    });
+    skyDome = new THREE.Mesh(new THREE.SphereGeometry(230, 20, 12), skyMat);
+    scene.add(skyDome);
+
     // Moon & Blood-Black Halo
     moonMesh = new THREE.Mesh(
-      new THREE.SphereGeometry(5.5, 16, 16),
-      new THREE.MeshBasicMaterial({ color: 0xcad8eb, fog: false })
+      new THREE.SphereGeometry(6.5, 18, 18),
+      new THREE.MeshBasicMaterial({ color: 0xd4e2f5, fog: false })
     );
-    moonMesh.position.set(-45, 68, -110);
+    moonMesh.position.set(-42, 68, -115);
     scene.add(moonMesh);
 
     moonHalo = new THREE.Mesh(
-      new THREE.RingGeometry(5.8, 7.6, 28),
-      new THREE.MeshBasicMaterial({ color: 0xd91c2b, side: THREE.DoubleSide, transparent: true, opacity: 0, fog: false })
+      new THREE.RingGeometry(6.8, 9.5, 32),
+      new THREE.MeshBasicMaterial({ color: 0xe61c2e, side: THREE.DoubleSide, transparent: true, opacity: 0, fog: false })
     );
     moonHalo.position.copy(moonMesh.position);
     moonHalo.lookAt(0, 10, 0);
     scene.add(moonHalo);
 
-    // Upward-floating Blood-Black Night ash particles
-    const ashGeo = new THREE.BufferGeometry();
-    const ashPos = new Float32Array(260 * 3);
-    for (let i = 0; i < 260; i++) {
-      ashPos[i*3] = (Math.random() - 0.5) * 70;
-      ashPos[i*3+1] = Math.random() * 18;
-      ashPos[i*3+2] = (Math.random() - 0.5) * 70;
-    }
-    ashGeo.setAttribute("position", new THREE.BufferAttribute(ashPos, 3));
-    ashPoints = new THREE.Points(ashGeo, new THREE.PointsMaterial({ color: 0xff3b3b, size: 0.22, transparent: true, opacity: 0 }));
-    scene.add(ashPoints);
+    // Particles: Upward Blood-Black Ash, Ambient Dust, and Rain Streaks!
+    const mkPts = (cnt, col, size, spread, hMax) => {
+      const geo = new THREE.BufferGeometry();
+      const pos = new Float32Array(cnt * 3);
+      for (let i = 0; i < cnt; i++) {
+        pos[i*3] = (Math.random() - 0.5) * spread;
+        pos[i*3+1] = Math.random() * hMax;
+        pos[i*3+2] = (Math.random() - 0.5) * spread;
+      }
+      geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color: col, size, transparent: true, opacity: 0.7 }));
+      scene.add(pts);
+      return pts;
+    };
+    ashPoints = mkPts(300, 0xff3b3b, 0.24, 72, 20);
+    ashPoints.material.opacity = 0;
+    dustPoints = mkPts(220, 0xc8d4e0, 0.12, 60, 14);
+    dustPoints.material.opacity = 0.28;
+    rainPoints = mkPts(420, 0x9ac0dc, 0.14, 56, 22);
+    rainPoints.material.opacity = 0.35;
 
-    buildViewModel();
+    buildViewModel(tex);
     buildIntroScene(tex);
     buildMainScene(tex);
 
@@ -835,95 +982,165 @@ window.WORLD = (function(){
     });
   }
 
-  function buildViewModel(){
+  function buildViewModel(tex){
     viewGroup = new THREE.Group();
     camera.add(viewGroup);
 
-    // Left gloved hand (briefly raises on interact/intro)
-    const gloveMat = new THREE.MeshLambertMaterial({ color: 0x1e2228 });
-    const sleeveMat = new THREE.MeshLambertMaterial({ color: 0x353c34 });
+    const gloveMat = new THREE.MeshStandardMaterial({ color: 0x1a1d22, roughness: 0.85 });
+    const sleeveMat = new THREE.MeshStandardMaterial({ color: 0x323b32, roughness: 0.9 });
+    // Right gloved hand + forearm
     const rHand = new THREE.Group();
-    const rPalm = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 0.18), gloveMat);
-    const rArm = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.34), sleeveMat);
-    rArm.position.set(0.02, -0.05, 0.22);
+    const rPalm = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.095, 0.16), gloveMat);
+    const rArm = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 0.36), sleeveMat);
+    rArm.position.set(0.03, -0.05, 0.24);
     rHand.add(rPalm, rArm);
-    rHand.position.set(0.28, -0.27, -0.45);
+    rHand.position.set(0.25, -0.26, -0.44);
     viewGroup.add(rHand);
 
+    // Left support hand + tactical wristwatch (per GDD: «На запястье часы»)
+    const lHand = new THREE.Group();
+    const lPalm = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.085, 0.15), gloveMat);
+    const lArm = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.105, 0.34), sleeveMat);
+    lArm.position.set(-0.04, -0.06, 0.22);
+    const watchBand = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.115, 0.04), new THREE.MeshStandardMaterial({ color: 0x121417 }));
+    watchBand.position.set(-0.01, -0.01, 0.08);
+    const watchFace = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.015, 0.05), new THREE.MeshBasicMaterial({ color: 0x52c8ff }));
+    watchFace.position.set(-0.01, 0.052, 0.08);
+    lHand.add(lPalm, lArm, watchBand, watchFace);
+    lHand.position.set(-0.18, -0.29, -0.52);
+    lHand.rotation.y = -0.35;
+    viewGroup.add(lHand);
+
     weaponMesh = new THREE.Group();
-    weaponMesh.position.set(0.26, -0.22, -0.52);
+    weaponMesh.position.set(0.24, -0.21, -0.52);
     viewGroup.add(weaponMesh);
+
+    // 3D Muzzle Flash Star
+    const starMat = new THREE.SpriteMaterial({ map: tex.glowSprite, color: 0xffb84d, blending: THREE.AdditiveBlending, transparent: true, opacity: 0 });
+    muzzleStar = new THREE.Sprite(starMat);
+    muzzleStar.scale.set(0.45, 0.45, 1);
+    muzzleStar.position.set(0, 0.03, -0.65);
+    weaponMesh.add(muzzleStar);
+
     setWeaponModel({ id: "glock18", slot: "pistol", color: 0x2a2d34 });
   }
 
   function setWeaponModel(w){
     if (!weaponMesh) return;
-    while (weaponMesh.children.length) weaponMesh.remove(weaponMesh.children[0]);
-    const bodyMat = new THREE.MeshLambertMaterial({ color: w.color || 0x2e3238 });
-    const darkMat = new THREE.MeshLambertMaterial({ color: 0x181a1e });
-    const accMat  = new THREE.MeshLambertMaterial({ color: 0x7c8694 });
+    for (let i = weaponMesh.children.length - 1; i >= 0; i--) {
+      if (weaponMesh.children[i] !== muzzleStar) weaponMesh.remove(weaponMesh.children[i]);
+    }
+    const metal = new THREE.MeshStandardMaterial({ color: w.color || 0x2b3038, metalness: 0.65, roughness: 0.35 });
+    const dark  = new THREE.MeshStandardMaterial({ color: 0x16181c, metalness: 0.5, roughness: 0.5 });
+    const woodM = new THREE.MeshStandardMaterial({ color: 0x6e4326, roughness: 0.78 });
+    const steel = new THREE.MeshStandardMaterial({ color: 0x8a94a0, metalness: 0.85, roughness: 0.25 });
+    const sight = new THREE.MeshBasicMaterial({ color: 0x55ff88 });
     const cls = w.cls || w.slot;
 
     if (cls === "melee") {
       if (w.id === "zeus") {
-        const b = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.09, 0.24), bodyMat);
-        const tip = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.06), new THREE.MeshBasicMaterial({ color: 0x66ccff }));
+        const b = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.085, 0.25), metal);
+        const grip = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.12, 0.065), dark);
+        grip.position.set(0, -0.07, 0.08);
+        const tip = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.04, 0.06), new THREE.MeshBasicMaterial({ color: 0x66ddff }));
         tip.position.z = -0.14;
-        weaponMesh.add(b, tip);
+        weaponMesh.add(b, grip, tip);
       } else {
-        const handle = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.14, 0.05), darkMat);
-        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.06, 0.34), accMat);
-        blade.position.set(0, 0.06, -0.16);
-        weaponMesh.add(handle, blade);
+        const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.022, 0.22, 8), w.id === "axe" ? woodM : dark);
+        const guard = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.015, 0.05), dark);
+        guard.position.y = 0.09;
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.014, w.id === "axe" ? 0.14 : 0.055, w.id === "axe" ? 0.2 : 0.32), steel);
+        blade.position.set(0, 0.12, -0.14);
+        weaponMesh.add(handle, guard, blade);
       }
+      muzzleStar.position.set(0, 0.03, -0.35);
       return;
     }
 
     if (cls === "pistol") {
-      const slide = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.065, 0.26), bodyMat);
-      const grip = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.13, 0.07), darkMat);
-      grip.position.set(0, -0.07, 0.08); grip.rotation.x = 0.22;
-      weaponMesh.add(slide, grip);
+      const slide = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.055, 0.26), metal);
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.03, 0.24), dark);
+      frame.position.y = -0.035;
+      const grip = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.13, 0.068), dark);
+      grip.position.set(0, -0.08, 0.085); grip.rotation.x = 0.24;
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.08, 8), steel);
+      barrel.rotation.x = Math.PI/2; barrel.position.set(0, 0.008, -0.15);
+      const s1 = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.012, 0.01), sight);
+      s1.position.set(0, 0.034, -0.115);
+      const s2 = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.012, 0.01), dark);
+      s2.position.set(0, 0.034, 0.11);
+      weaponMesh.add(slide, frame, grip, barrel, s1, s2);
       if (w.silenced) {
-        const sil = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.18, 8), darkMat);
-        sil.rotation.x = Math.PI/2; sil.position.z = -0.21;
+        const sil = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.2, 10), dark);
+        sil.rotation.x = Math.PI/2; sil.position.set(0, 0.008, -0.24);
         weaponMesh.add(sil);
       }
+      muzzleStar.position.set(0, 0.01, w.silenced ? -0.38 : -0.25);
     } else if (cls === "shotgun") {
-      const rec = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.09, 0.34), bodyMat);
-      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.5, 8), darkMat);
-      barrel.rotation.x = Math.PI/2; barrel.position.set(0, 0.02, -0.34);
-      const pump = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.07, 0.22), new THREE.MeshLambertMaterial({ color: 0x69452c }));
-      pump.position.set(0, -0.03, -0.28);
-      weaponMesh.add(rec, barrel, pump);
+      const rec = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.085, 0.34), metal);
+      const stock = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.11, 0.28), woodM);
+      stock.position.set(0, -0.03, 0.28);
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.56, 10), dark);
+      barrel.rotation.x = Math.PI/2; barrel.position.set(0, 0.022, -0.4);
+      const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.017, 0.48, 8), steel);
+      tube.rotation.x = Math.PI/2; tube.position.set(0, -0.018, -0.36);
+      const pump = new THREE.Mesh(new THREE.BoxGeometry(0.076, 0.068, 0.22), woodM);
+      pump.position.set(0, -0.025, -0.32);
+      const s1 = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.016, 0.01), sight);
+      s1.position.set(0, 0.048, -0.64);
+      weaponMesh.add(rec, stock, barrel, tube, pump, s1);
+      muzzleStar.position.set(0, 0.02, -0.74);
     } else if (cls === "sniper") {
-      const rec = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.09, 0.42), bodyMat);
-      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.02, 0.62, 8), darkMat);
-      barrel.rotation.x = Math.PI/2; barrel.position.set(0, 0.015, -0.45);
-      const scope = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.028, 0.28, 10), darkMat);
-      scope.rotation.x = Math.PI/2; scope.position.set(0, 0.085, -0.06);
-      weaponMesh.add(rec, barrel, scope);
+      const rec = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.088, 0.42), metal);
+      const stock = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.11, 0.28), dark);
+      stock.position.set(0, -0.02, 0.3);
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.02, 0.68, 10), dark);
+      barrel.rotation.x = Math.PI/2; barrel.position.set(0, 0.018, -0.5);
+      const muzzleBrake = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.036, 0.08), steel);
+      muzzleBrake.position.set(0, 0.018, -0.84);
+      const scope = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.025, 0.32, 12), dark);
+      scope.rotation.x = Math.PI/2; scope.position.set(0, 0.088, -0.08);
+      const lens = new THREE.Mesh(new THREE.CircleGeometry(0.024, 12), new THREE.MeshBasicMaterial({ color: 0x33aaff }));
+      lens.position.set(0, 0.088, 0.082);
+      weaponMesh.add(rec, stock, barrel, muzzleBrake, scope, lens);
+      muzzleStar.position.set(0, 0.02, -0.92);
     } else if (cls === "heavy") {
-      const rec = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.13, 0.48), bodyMat);
-      const boxMag = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.14, 0.14), new THREE.MeshLambertMaterial({ color: 0x3b4d38 }));
-      boxMag.position.set(0, -0.11, -0.04);
-      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.028, 0.46, 8), darkMat);
-      barrel.rotation.x = Math.PI/2; barrel.position.set(0, 0.02, -0.42);
-      weaponMesh.add(rec, boxMag, barrel);
+      const rec = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.125, 0.48), metal);
+      const shroud = new THREE.Mesh(new THREE.BoxGeometry(0.088, 0.09, 0.38), dark);
+      shroud.position.set(0, 0.01, -0.36);
+      const boxMag = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.15, 0.14), new THREE.MeshStandardMaterial({ color: 0x354a32, roughness: 0.7 }));
+      boxMag.position.set(0, -0.12, -0.05);
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.024, 0.56, 10), steel);
+      barrel.rotation.x = Math.PI/2; barrel.position.set(0, 0.015, -0.52);
+      weaponMesh.add(rec, shroud, boxMag, barrel);
+      muzzleStar.position.set(0, 0.02, -0.85);
     } else {
-      // SMG or Rifle
-      const len = cls === "smg" ? 0.34 : 0.48;
-      const rec = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.085, len), bodyMat);
-      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, cls === "smg" ? 0.18 : 0.36, 8), darkMat);
-      barrel.rotation.x = Math.PI/2; barrel.position.set(0, 0.01, -len/2 - 0.12);
-      const mag = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.16, 0.07), darkMat);
-      mag.position.set(0, -0.11, -0.04); mag.rotation.x = -0.15;
-      weaponMesh.add(rec, barrel, mag);
+      // SMG or Rifle (AK-47 wooden furniture vs tactical polymer)
+      const isAK = w.id === "ak47" || w.id === "galil";
+      const isSmg = cls === "smg";
+      const len = isSmg ? 0.34 : 0.46;
+      const rec = new THREE.Mesh(new THREE.BoxGeometry(0.064, 0.082, len), metal);
+      const handguard = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.072, isSmg ? 0.18 : 0.28), isAK ? woodM : dark);
+      handguard.position.set(0, 0.0, -len/2 - (isSmg ? 0.06 : 0.11));
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, isSmg ? 0.18 : 0.38, 10), dark);
+      barrel.rotation.x = Math.PI/2; barrel.position.set(0, 0.014, -len/2 - (isSmg ? 0.16 : 0.32));
+      const mag = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.18, 0.068), isAK ? new THREE.MeshStandardMaterial({ color: 0x5c3622, roughness: 0.65 }) : dark);
+      mag.position.set(0, -0.12, -0.06); mag.rotation.x = isAK ? -0.25 : -0.1;
+      const grip = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.12, 0.055), isAK ? woodM : dark);
+      grip.position.set(0, -0.09, 0.14); grip.rotation.x = 0.22;
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.016, len * 0.8), dark);
+      rail.position.set(0, 0.048, -0.02);
+      const fSight = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.035, 0.015), dark);
+      fSight.position.set(0, 0.048, -len/2 - (isSmg ? 0.14 : 0.36));
+      const dot = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.008, 0.008), sight);
+      dot.position.set(0, 0.062, -len/2 - (isSmg ? 0.14 : 0.36));
+      weaponMesh.add(rec, handguard, barrel, mag, grip, rail, fSight, dot);
       if (w.silenced) {
-        const sil = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.2, 8), darkMat);
-        sil.rotation.x = Math.PI/2; sil.position.z = -len/2 - 0.24;
+        const sil = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.22, 10), dark);
+        sil.rotation.x = Math.PI/2; sil.position.set(0, 0.014, -len/2 - (isSmg ? 0.26 : 0.48));
         weaponMesh.add(sil);
       }
+      muzzleStar.position.set(0, 0.018, -len/2 - (isSmg ? 0.3 : 0.56));
     }
   }
 
@@ -931,92 +1148,67 @@ window.WORLD = (function(){
     introGroup = new THREE.Group();
     scene.add(introGroup);
 
-    // High-rise rooftop deck
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(16, 1, 14), new THREE.MeshLambertMaterial({ map: tex.concrete }));
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(16, 1, 14), new THREE.MeshStandardMaterial({ map: tex.concrete, roughness: 0.9 }));
     roof.position.set(0, -0.5, 0);
     introGroup.add(roof);
 
-    // Wet parapet around roof
-    const paraMat = new THREE.MeshLambertMaterial({ color: 0x3b4046 });
-    const pFront = new THREE.Mesh(new THREE.BoxGeometry(16, 1.15, 0.5), paraMat);
-    pFront.position.set(0, 0.57, -6.75);
-    const pLeft = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.15, 14), paraMat);
-    pLeft.position.set(-7.75, 0.57, 0);
-    const pRight = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.15, 14), paraMat);
-    pRight.position.set(7.75, 0.57, 0);
+    const paraMat = new THREE.MeshStandardMaterial({ map: tex.concrete, roughness: 0.85 });
+    const pFront = new THREE.Mesh(new THREE.BoxGeometry(16, 1.15, 0.5), paraMat); pFront.position.set(0, 0.57, -6.75);
+    const pLeft = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.15, 14), paraMat); pLeft.position.set(-7.75, 0.57, 0);
+    const pRight = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.15, 14), paraMat); pRight.position.set(7.75, 0.57, 0);
     introGroup.add(pFront, pLeft, pRight);
 
-    // Red rooftop beacon light reflecting on parapet
-    const beacon = new THREE.PointLight(0xff2222, 1.8, 12);
+    const beacon = new THREE.PointLight(0xff2222, 2.2, 14);
     beacon.position.set(-5.5, 2.6, -6.2);
-    introGroup.add(beacon);
-    const beaconBulb = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), new THREE.MeshBasicMaterial({ color: 0xff3333 }));
+    const beaconBulb = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), new THREE.MeshBasicMaterial({ color: 0xff3333 }));
     beaconBulb.position.copy(beacon.position);
-    introGroup.add(beaconBulb);
+    introGroup.add(beacon, beaconBulb);
 
-    // Clothesline & swaying forgotten mitten in foreground (per GDD 08-19s!)
-    const pole1 = new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,2.4,6), paraMat);
-    pole1.position.set(-3.2, 1.2, -5.8);
-    const pole2 = new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,2.4,6), paraMat);
-    pole2.position.set(3.2, 1.2, -5.8);
-    const line = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.02, 0.02), new THREE.MeshBasicMaterial({ color: 0x888888 }));
-    line.position.set(0, 2.15, -5.8);
-    const mitten = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.34, 0.08), new THREE.MeshLambertMaterial({ color: 0xa63a3a }));
+    // Clothesline + swaying mitten
+    const poleMat = new THREE.MeshStandardMaterial({ color: 0x3b4046, metalness: 0.6 });
+    const pole1 = new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,2.4,6), poleMat); pole1.position.set(-3.2, 1.2, -5.8);
+    const pole2 = new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,2.4,6), poleMat); pole2.position.set(3.2, 1.2, -5.8);
+    const line = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.02, 0.02), new THREE.MeshBasicMaterial({ color: 0x999999 })); line.position.set(0, 2.15, -5.8);
+    const mitten = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.34, 0.08), new THREE.MeshStandardMaterial({ color: 0xa63a3a, roughness: 0.9 }));
     mitten.position.set(-1.3, 1.96, -5.8);
     introGroup.add(pole1, pole2, line, mitten);
 
-    // Optional collectible pre-blast city photo on parapet (Day 1 optional goal!)
+    // Optional Day 1 pre-blast photo on parapet
     const photo = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.03, 0.24), new THREE.MeshBasicMaterial({ color: 0xfff0c2 }));
     photo.position.set(2.4, 1.18, -6.65);
     introGroup.add(photo);
 
-    // Distant Seversk skyline & industrial zone across the river (Z = -90)
-    const cityMat = new THREE.MeshLambertMaterial({ color: 0x1d232b });
-    for (let i = 0; i < 24; i++) {
-      const h = 8 + Math.random()*22;
-      const b = new THREE.Mesh(new THREE.BoxGeometry(6+Math.random()*8, h, 6+Math.random()*8), cityMat);
-      b.position.set(-85 + i*7.5 + (Math.random()-0.5)*3, h/2 - 18, -75 - Math.random()*35);
+    // Distant Soviet panel high-rises skyline across the river
+    const cityMat = new THREE.MeshStandardMaterial({ map: tex.panelka, roughness: 0.85 });
+    for (let i = 0; i < 22; i++) {
+      const h = 12 + Math.random()*26;
+      const b = new THREE.Mesh(new THREE.BoxGeometry(8+Math.random()*8, h, 7+Math.random()*7), cityMat);
+      b.position.set(-88 + i*8.2, h/2 - 20, -78 - Math.random()*32);
       introGroup.add(b);
     }
 
-    // Hill with School № 17 and glowing round BLUE CLOCK to the right-front!
-    const hill = new THREE.Mesh(new THREE.ConeGeometry(34, 16, 12), new THREE.MeshLambertMaterial({ color: 0x202822 }));
-    hill.position.set(42, -10, -52);
-    introGroup.add(hill);
-    const distSchool = new THREE.Mesh(new THREE.BoxGeometry(16, 8, 9), new THREE.MeshLambertMaterial({ map: tex.brick }));
-    distSchool.position.set(42, 0.5, -52);
-    introGroup.add(distSchool);
-    const distClock = new THREE.Mesh(new THREE.CircleGeometry(2.1, 20), new THREE.MeshBasicMaterial({ map: tex.blueClock, fog: false }));
-    distClock.position.set(42, 3.2, -47.3);
-    distClock.lookAt(0, 2, 0);
-    introGroup.add(distClock);
-    const schoolBeacon = new THREE.PointLight(0x4eb8ff, 3, 28);
-    schoolBeacon.position.set(42, 3.5, -45);
-    introGroup.add(schoolBeacon);
+    // Hill with School № 17 & glowing BLUE CLOCK
+    const hill = new THREE.Mesh(new THREE.ConeGeometry(36, 16, 14), new THREE.MeshStandardMaterial({ map: tex.grass, roughness: 0.95 }));
+    hill.position.set(40, -10, -52);
+    const distSchool = new THREE.Mesh(new THREE.BoxGeometry(17, 8.5, 9), new THREE.MeshStandardMaterial({ map: tex.brick, roughness: 0.85 }));
+    distSchool.position.set(40, 0.8, -52);
+    const distClock = new THREE.Mesh(new THREE.CircleGeometry(2.2, 24), new THREE.MeshBasicMaterial({ map: tex.blueClock, fog: false }));
+    distClock.position.set(40, 3.6, -47.2); distClock.lookAt(0, 2, 0);
+    const schoolBeacon = new THREE.PointLight(0x4eb8ff, 3.5, 32);
+    schoolBeacon.position.set(40, 3.8, -45);
+    introGroup.add(hill, distSchool, distClock, schoolBeacon);
 
-    // Nuclear Mushroom Cloud (hidden until t=8s!)
+    // Nuclear Mushroom Cloud
     const nukeGroup = new THREE.Group();
-    nukeGroup.position.set(-22, -12, -105);
+    nukeGroup.position.set(-20, -12, -105);
     nukeGroup.visible = false;
-    const stem = new THREE.Mesh(
-      new THREE.CylinderGeometry(3.2, 6.5, 34, 12),
-      new THREE.MeshBasicMaterial({ color: 0xff7b29, fog: false })
-    );
-    stem.position.y = 17;
-    const cap = new THREE.Mesh(
-      new THREE.SphereGeometry(16, 16, 12),
-      new THREE.MeshBasicMaterial({ color: 0xffb347, fog: false })
-    );
-    cap.scale.set(1.4, 0.65, 1.4);
-    cap.position.y = 35;
-    const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(18, 2.1, 8, 24),
-      new THREE.MeshBasicMaterial({ color: 0xffddaa, transparent: true, opacity: 0.75, fog: false })
-    );
-    ring.rotation.x = Math.PI/2;
-    ring.position.y = 22;
-    const nukeLight = new THREE.PointLight(0xffddaa, 0, 220);
-    nukeLight.position.set(0, 32, 15);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 7.2, 36, 14), new THREE.MeshBasicMaterial({ color: 0xff7b29, fog: false }));
+    stem.position.y = 18;
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(17, 18, 14), new THREE.MeshBasicMaterial({ color: 0xffb84d, fog: false }));
+    cap.scale.set(1.45, 0.65, 1.45); cap.position.y = 36;
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(19, 2.2, 8, 28), new THREE.MeshBasicMaterial({ color: 0xffe0b2, transparent: true, opacity: 0.78, fog: false }));
+    ring.rotation.x = Math.PI/2; ring.position.y = 22;
+    const nukeLight = new THREE.PointLight(0xffddaa, 0, 240); nukeLight.position.set(0, 34, 18);
     nukeGroup.add(stem, cap, ring, nukeLight);
     introGroup.add(nukeGroup);
 
@@ -1028,225 +1220,374 @@ window.WORLD = (function(){
     colliders.push({ minX: x - w/2 - 0.55, maxX: x + w/2 + 0.55, minZ: z - d/2 - 0.55, maxZ: z + d/2 + 0.55 });
   }
 
+  function addCar(parent, x, z, rotY, colorHex){
+    const g = new THREE.Group();
+    const bodyM = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.62, metalness: 0.35 });
+    const darkM = new THREE.MeshStandardMaterial({ color: 0x181b20, roughness: 0.85 });
+    const glassM = new THREE.MeshStandardMaterial({ color: 0x263848, roughness: 0.2, metalness: 0.7 });
+    const lower = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.68, 4.2), bodyM);
+    lower.position.y = 0.62; lower.castShadow = true; lower.receiveShadow = true;
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.62, 2.15), bodyM);
+    cabin.position.set(0, 1.24, -0.15); cabin.castShadow = true;
+    const wind = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.48, 1.95), glassM);
+    wind.position.set(0, 1.24, -0.15);
+    const hlMat = new THREE.MeshBasicMaterial({ color: 0xffe49e });
+    const hl1 = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, 0.08), hlMat); hl1.position.set(-0.62, 0.68, 2.11);
+    const hl2 = hl1.clone(); hl2.position.x = 0.62;
+    g.add(lower, cabin, wind, hl1, hl2);
+    for (const [wx, wz] of [[-0.95, 1.3], [0.95, 1.3], [-0.95, -1.3], [0.95, -1.3]]) {
+      const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.26, 10), darkM);
+      wh.rotation.z = Math.PI/2; wh.position.set(wx, 0.34, wz);
+      g.add(wh);
+    }
+    g.position.set(x, 0, z); g.rotation.y = rotY;
+    parent.add(g);
+    addBoxCollider(x, z, 2.4, 4.2);
+  }
+
+  function addTree(parent, x, z, scale){
+    const g = new THREE.Group();
+    const s = scale || 1;
+    const bark = new THREE.MeshStandardMaterial({ color: 0x3f2e21, roughness: 0.95 });
+    const leaf = new THREE.MeshStandardMaterial({ color: 0x2b3e26, roughness: 0.9 });
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.24*s, 0.38*s, 4.4*s, 7), bark);
+    trunk.position.y = 2.2*s; trunk.castShadow = true;
+    const c1 = new THREE.Mesh(new THREE.DodecahedronGeometry(2.1*s, 0), leaf); c1.position.set(0, 4.6*s, 0); c1.castShadow = true;
+    const c2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.5*s, 0), leaf); c2.position.set(1.1*s, 4.0*s, 0.7*s);
+    const c3 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.4*s, 0), leaf); c3.position.set(-1.0*s, 4.2*s, -0.6*s);
+    g.add(trunk, c1, c2, c3);
+    g.position.set(x, 0, z);
+    parent.add(g);
+    addBoxCollider(x, z, 1.0*s, 1.0*s);
+  }
+
+  function addStreetLamp(parent, x, z, tex, lightColor){
+    const g = new THREE.Group();
+    const metal = new THREE.MeshStandardMaterial({ color: 0x2a3038, metalness: 0.7, roughness: 0.45 });
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.14, 7.2, 8), metal);
+    pole.position.y = 3.6; pole.castShadow = true;
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.1, 0.1), metal);
+    arm.position.set(0.65, 7.1, 0);
+    const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.16, 0.25), new THREE.MeshBasicMaterial({ color: lightColor || 0xffcc77 }));
+    bulb.position.set(1.25, 7.0, 0);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex.glowSprite, color: lightColor || 0xffbb55, blending: THREE.AdditiveBlending, transparent: true, opacity: 0.75 }));
+    halo.scale.set(3.8, 3.8, 1); halo.position.set(1.25, 6.95, 0);
+    const pt = new THREE.PointLight(lightColor || 0xffbb66, 1.4, 22, 1.6);
+    pt.position.set(1.25, 6.6, 0);
+    g.add(pole, arm, bulb, halo, pt);
+    g.position.set(x, 0, z);
+    parent.add(g);
+  }
+
   function buildMainScene(tex){
     mainGroup = new THREE.Group();
     scene.add(mainGroup);
-    colliders = [];
-    barricadeMeshes = [];
-    interactables = [];
+    colliders = []; barricadeMeshes = []; interactables = [];
 
-    // Ground: Courtyard & Seversk streets (160 x 160)
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(180, 180), new THREE.MeshLambertMaterial({ map: tex.asphalt }));
-    ground.rotation.x = -Math.PI/2;
+    // Ground: Cracked Wet Asphalt + Outer Grass Verges
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(190, 190),
+      new THREE.MeshStandardMaterial({ map: tex.asphalt, bumpMap: tex.asphaltBump, bumpScale: 0.08, roughness: 0.78, metalness: 0.08 })
+    );
+    ground.rotation.x = -Math.PI/2; ground.receiveShadow = true;
     mainGroup.add(ground);
 
-    // School № 17 Main Building (Z = -12..-26, X = -18..18) with walkable central entrance hall!
-    const brickMat = new THREE.MeshLambertMaterial({ map: tex.brick });
-    const concMat  = new THREE.MeshLambertMaterial({ map: tex.concrete });
-    const winMat   = new THREE.MeshBasicMaterial({ color: 0xffe4a0 });
+    // Grass lawns flanking the courtyard
+    const grassMat = new THREE.MeshStandardMaterial({ map: tex.grass, roughness: 0.95 });
+    for (const [gx, gz, gw, gd] of [[-14, 2, 11, 15], [14, 2, 11, 15]]) {
+      const lawn = new THREE.Mesh(new THREE.PlaneGeometry(gw, gd), grassMat);
+      lawn.rotation.x = -Math.PI/2; lawn.position.set(gx, 0.02, gz); lawn.receiveShadow = true;
+      mainGroup.add(lawn);
+    }
 
-    // Left & Right wings of School № 17
-    const leftWing = new THREE.Mesh(new THREE.BoxGeometry(14, 11, 12), brickMat);
-    leftWing.position.set(-12, 5.5, -18);
-    addBoxCollider(-12, -18, 14, 12);
-    const rightWing = new THREE.Mesh(new THREE.BoxGeometry(14, 11, 12), brickMat);
-    rightWing.position.set(12, 5.5, -18);
-    addBoxCollider(12, -18, 14, 12);
-    // Back wall & roof over central hall (X = -5..5, Z = -12..-24 is walkable lobby with Core Node!)
-    const backWall = new THREE.Mesh(new THREE.BoxGeometry(12, 11, 2), brickMat);
-    backWall.position.set(0, 5.5, -24);
-    addBoxCollider(0, -24, 12, 2);
-    const upperHall = new THREE.Mesh(new THREE.BoxGeometry(12, 6.5, 12), brickMat);
-    upperHall.position.set(0, 8.2, -18);
-    const hallFloor = new THREE.Mesh(new THREE.PlaneGeometry(10.5, 12), new THREE.MeshLambertMaterial({ color: 0x3b4048 }));
-    hallFloor.rotation.x = -Math.PI/2; hallFloor.position.set(0, 0.03, -18);
-    mainGroup.add(leftWing, rightWing, backWall, upperHall, hallFloor);
+    // Reflective Rain Puddles on courtyard asphalt!
+    const puddleMat = new THREE.MeshStandardMaterial({ color: 0x162230, roughness: 0.06, metalness: 0.85, transparent: true, opacity: 0.78 });
+    for (const [px, pz, pr] of [[-4, 9, 2.4], [6, 14, 2.8], [-8, 17, 1.9], [2, 1, 2.1], [10, -4, 1.8]]) {
+      const pud = new THREE.Mesh(new THREE.CircleGeometry(pr, 16), puddleMat);
+      pud.rotation.x = -Math.PI/2; pud.scale.set(1.3, 0.75, 1);
+      pud.position.set(px, 0.03, pz);
+      mainGroup.add(pud);
+    }
 
-    // Iconic round glowing BLUE CLOCK on School № 17 facade!
-    clockFaceMat = new THREE.MeshBasicMaterial({ map: tex.blueClock, fog: false });
-    const schoolClock = new THREE.Mesh(new THREE.CircleGeometry(2.3, 24), clockFaceMat);
-    schoolClock.position.set(0, 8.8, -11.9);
-    mainGroup.add(schoolClock);
-    const clockGlow = new THREE.PointLight(0x4eb8ff, 2.2, 22);
-    clockGlow.position.set(0, 8.8, -10.2);
-    mainGroup.add(clockGlow);
+    // ================= SCHOOL № 17 (Detailed 3-Story Soviet Brick Building) =================
+    const brickMat = new THREE.MeshStandardMaterial({ map: tex.brick, bumpMap: tex.brickBump, bumpScale: 0.14, roughness: 0.88 });
+    const concMat  = new THREE.MeshStandardMaterial({ map: tex.concrete, roughness: 0.82 });
+    const trimMat  = new THREE.MeshStandardMaterial({ color: 0x6b7178, roughness: 0.8 });
+    const winLit   = new THREE.MeshBasicMaterial({ color: 0xffdf99 });
+    const winDark  = new THREE.MeshStandardMaterial({ color: 0x151e28, roughness: 0.25, metalness: 0.5 });
 
-    // Glowing school windows
-    for (let sx of [-16, -12, -8, 8, 12, 16]) {
-      for (let sy of [3.2, 7.2]) {
-        const w = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 2.2), winMat);
-        w.position.set(sx, sy, -11.92);
-        mainGroup.add(w);
+    // Left & Right wings + Foundation + Roof Cornice
+    const leftWing = new THREE.Mesh(new THREE.BoxGeometry(15, 12, 13), brickMat);
+    leftWing.position.set(-12.5, 6, -18.5); leftWing.castShadow = true; leftWing.receiveShadow = true;
+    addBoxCollider(-12.5, -18.5, 15, 13);
+
+    const rightWing = new THREE.Mesh(new THREE.BoxGeometry(15, 12, 13), brickMat);
+    rightWing.position.set(12.5, 6, -18.5); rightWing.castShadow = true; rightWing.receiveShadow = true;
+    addBoxCollider(12.5, -18.5, 15, 13);
+
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(11, 12, 2), brickMat);
+    backWall.position.set(0, 6, -24.5); addBoxCollider(0, -24.5, 11, 2);
+
+    const upperHall = new THREE.Mesh(new THREE.BoxGeometry(11, 7.6, 13), brickMat);
+    upperHall.position.set(0, 8.6, -18.5); upperHall.castShadow = true;
+
+    // Roof cornice & central pediment tower
+    const cornice = new THREE.Mesh(new THREE.BoxGeometry(41, 0.75, 13.8), trimMat);
+    cornice.position.set(0, 12.2, -18.5);
+    const tower = new THREE.Mesh(new THREE.BoxGeometry(8.5, 3.6, 6), brickMat);
+    tower.position.set(0, 13.8, -14.8);
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 5.5, 6), trimMat);
+    mast.position.set(0, 18.2, -14.8);
+    roofBeacon = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), new THREE.MeshBasicMaterial({ color: 0xff2233 }));
+    roofBeacon.position.set(0, 21.0, -14.8);
+
+    // Entrance Portico Columns & Steps
+    const porticoRoof = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.65, 3.6), concMat);
+    porticoRoof.position.set(0, 4.7, -10.8); porticoRoof.castShadow = true;
+    for (const cx of [-4.2, -2.1, 2.1, 4.2]) {
+      const col = new THREE.Mesh(new THREE.BoxGeometry(0.45, 4.6, 0.45), concMat);
+      col.position.set(cx, 2.3, -9.4); col.castShadow = true;
+      mainGroup.add(col);
+    }
+    const steps = new THREE.Mesh(new THREE.BoxGeometry(9.4, 0.35, 3.2), concMat);
+    steps.position.set(0, 0.17, -10.6); steps.receiveShadow = true;
+    const hallFloor = new THREE.Mesh(new THREE.PlaneGeometry(10.5, 12.5), new THREE.MeshStandardMaterial({ color: 0x353b44, roughness: 0.7 }));
+    hallFloor.rotation.x = -Math.PI/2; hallFloor.position.set(0, 0.04, -18.5);
+
+    mainGroup.add(leftWing, rightWing, backWall, upperHall, cornice, tower, mast, roofBeacon, porticoRoof, steps, hallFloor);
+
+    // Illuminated «ШКОЛА № 17» Entrance Signboard
+    const signBoard = new THREE.Mesh(new THREE.BoxGeometry(6.8, 1.55, 0.22), new THREE.MeshBasicMaterial({ map: tex.schoolSign }));
+    signBoard.position.set(0, 5.7, -11.75);
+    mainGroup.add(signBoard);
+
+    // Iconic Glowing Round BLUE CLOCK on the pediment tower!
+    const schoolClock = new THREE.Mesh(new THREE.CircleGeometry(2.35, 28), new THREE.MeshBasicMaterial({ map: tex.blueClock, fog: false }));
+    schoolClock.position.set(0, 10.1, -11.82);
+    const clockGlow = new THREE.PointLight(0x4eb8ff, 3.2, 26);
+    clockGlow.position.set(0, 10.1, -9.6);
+    const clockHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex.glowSprite, color: 0x52c4ff, blending: THREE.AdditiveBlending, transparent: true, opacity: 0.42 }));
+    clockHalo.scale.set(7.5, 7.5, 1); clockHalo.position.set(0, 10.1, -11.4);
+    mainGroup.add(schoolClock, clockGlow, clockHalo);
+
+    // Recessed Multi-Pane School Windows (mix of warm lit & dark/boarded!)
+    for (const sx of [-17.5, -13.5, -9.5, 9.5, 13.5, 17.5]) {
+      for (const sy of [3.0, 6.6, 10.0]) {
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.5, 0.35), trimMat);
+        frame.position.set(sx, sy, -12.02);
+        const lit = (sy === 6.6 && Math.abs(sx) === 13.5) || (sy === 3.0 && Math.abs(sx) === 9.5);
+        const pane = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 2.1), lit ? winLit : winDark);
+        pane.position.set(sx, sy, -11.82);
+        mainGroup.add(frame, pane);
       }
     }
 
-    // Core Node («Узел связи», 300 HP) inside the school lobby (0, 0, -20.5)
-    const nodeBase = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.8, 2.2), concMat);
+    // Core Node («Узел связи», 300 HP) inside lobby
+    const nodeBase = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.7, 0.8, 8), concMat);
     nodeBase.position.set(0, 0.4, -20.5);
-    nodeCoreMesh = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.95, 0),
-      new THREE.MeshBasicMaterial({ color: 0x45c4ff })
-    );
-    nodeCoreMesh.position.set(0, 1.95, -20.5);
-    nodeLight = new THREE.PointLight(0x45c4ff, 2.2, 15);
+    nodeCoreMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.95, 0), new THREE.MeshBasicMaterial({ color: 0x45c4ff }));
+    nodeCoreMesh.position.set(0, 2.0, -20.5);
+    nodeLight = new THREE.PointLight(0x45c4ff, 2.5, 16);
     nodeLight.position.set(0, 2.3, -20.5);
     mainGroup.add(nodeBase, nodeCoreMesh, nodeLight);
 
-    // Interactive School Station Terminals inside lobby (tap E / Действие to open!)
+    // Interactive Lobby Terminals
     const stations = [
-      { id: "it",     label: "Информатика (Оружие и апгрейды)", x: -4.2, z: -15.5, color: 0x52c4ff },
-      { id: "power",  label: "Щитовая (Питание базы)",          x: 4.2,  z: -15.5, color: 0xffb84d },
-      { id: "geo",    label: "География (Вылазка в Северск)",   x: -4.2, z: -19.5, color: 0x62e388 },
-      { id: "dir",    label: "Директорская (Наёмники и быт)",   x: 4.2,  z: -19.5, color: 0xd980ff }
+      { id: "it",    label: "Информатика (Оружие и апгрейды)", x: -4.2, z: -15.5, color: 0x52c4ff },
+      { id: "power", label: "Щитовая (Питание базы)",          x: 4.2,  z: -15.5, color: 0xffb84d },
+      { id: "geo",   label: "География (Вылазка в Северск)",   x: -4.2, z: -19.5, color: 0x62e388 },
+      { id: "dir",   label: "Директорская (Наёмники и быт)",   x: 4.2,  z: -19.5, color: 0xd980ff }
     ];
     for (const st of stations) {
-      const desk = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.2, 0.8), new THREE.MeshLambertMaterial({ color: 0x2c333d }));
-      desk.position.set(st.x, 0.6, st.z);
-      const scr = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.55, 0.1), new THREE.MeshBasicMaterial({ color: st.color }));
-      scr.position.set(st.x, 1.45, st.z);
+      const desk = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.1, 0.8), new THREE.MeshStandardMaterial({ color: 0x262d36, roughness: 0.7 }));
+      desk.position.set(st.x, 0.55, st.z);
+      const scr = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.55, 0.1), new THREE.MeshBasicMaterial({ color: st.color }));
+      scr.position.set(st.x, 1.4, st.z);
       mainGroup.add(desk, scr);
-      interactables.push({ type: "station", id: st.id, label: st.label, x: st.x, z: st.z, radius: 2.8 });
+      interactables.push({ type: "station", id: st.id, label: st.label, x: st.x, z: st.z, radius: 2.9 });
     }
 
-    // Courtyard Perimeter Fence & 4 Defendable Barricades (each 100 HP)
-    // Courtyard spans X: -22..22, Z: -12..22
-    const fenceMat = new THREE.MeshLambertMaterial({ color: 0x2a3036 });
+    // Perimeter Concrete & Iron Fence + 4 Hazard-Striped Barricades
+    const pillarMat = new THREE.MeshStandardMaterial({ map: tex.concrete, roughness: 0.88 });
     const wallSegs = [
-      [-14, 22, 16, 2.8, 0.8], [14, 22, 16, 2.8, 0.8],   // South/Front fence with gap at X=-6..6 (Gate 0)
-      [-22, 14, 0.8, 2.8, 16], [-22, -4, 0.8, 2.8, 12],  // West fence with gap at Z=2..6 (Laundry 1)
-      [22, 14, 0.8, 2.8, 16],  [22, -4, 0.8, 2.8, 12],   // East fence with gap at Z=2..6 (Basement hatch 2)
+      [-14, 22, 16, 2.6, 0.65], [14, 22, 16, 2.6, 0.65],
+      [-22, 14, 0.65, 2.6, 16], [-22, -4, 0.65, 2.6, 12],
+      [22, 14, 0.65, 2.6, 16],  [22, -4, 0.65, 2.6, 12]
     ];
     for (const [x,z,w,h,d] of wallSegs) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), fenceMat);
-      m.position.set(x, h/2, z);
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), pillarMat);
+      m.position.set(x, h/2, z); m.castShadow = true; m.receiveShadow = true;
       mainGroup.add(m);
       addBoxCollider(x, z, w, d);
     }
 
     const barDefs = [
-      { id: 0, name: "Главные ворота",  x: 0,   z: 22,  w: 6.5, d: 0.7, spawnX: 0,   spawnZ: 42 },
-      { id: 1, name: "Двор прачечной",  x: -22, z: 4,   w: 0.7, d: 5.5, spawnX: -42, spawnZ: 4  },
-      { id: 2, name: "Люк подвала",     x: 22,  z: 4,   w: 0.7, d: 5.5, spawnX: 42,  spawnZ: 4  },
-      { id: 3, name: "Вход в школу",    x: 0,   z: -11.5, w: 6.5, d: 0.7, spawnX: 0, spawnZ: 34 }
+      { id: 0, name: "Главные ворота",  x: 0,   z: 22,    w: 6.8, d: 0.75, spawnX: 0,   spawnZ: 42 },
+      { id: 1, name: "Двор прачечной",  x: -22, z: 4,     w: 0.75,d: 5.8,  spawnX: -42, spawnZ: 4  },
+      { id: 2, name: "Люк подвала",     x: 22,  z: 4,     w: 0.75,d: 5.8,  spawnX: 42,  spawnZ: 4  },
+      { id: 3, name: "Вход в школу",    x: 0,   z: -9.5,  w: 6.6, d: 0.75, spawnX: 0,   spawnZ: 34 }
     ];
-    const barMat = new THREE.MeshLambertMaterial({ map: tex.wood });
+    const barMat = new THREE.MeshStandardMaterial({ map: tex.wood, roughness: 0.85 });
     for (const bd of barDefs) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(bd.w, 1.5, bd.d), barMat.clone());
-      m.position.set(bd.x, 0.75, bd.z);
+      const m = new THREE.Mesh(new THREE.BoxGeometry(bd.w, 1.55, bd.d), barMat.clone());
+      m.position.set(bd.x, 0.77, bd.z); m.castShadow = true; m.receiveShadow = true;
       mainGroup.add(m);
       barricadeMeshes.push({ def: bd, mesh: m });
       interactables.push({ type: "barricade", id: bd.id, label: "Починить: " + bd.name + " (1 дет. = +25)", x: bd.x, z: bd.z, radius: 4.2 });
     }
 
-    // Courtyard iconic GDD props: Bus stop with yellow stripe, Apple tree with swing, Floodlight tower
-    const stopRoof = new THREE.Mesh(new THREE.BoxGeometry(5, 0.25, 2.5), concMat);
-    stopRoof.position.set(-12, 2.8, 15);
-    const stopBack = new THREE.Mesh(new THREE.BoxGeometry(5, 2.6, 0.25), new THREE.MeshLambertMaterial({ color: 0x3b4956 }));
-    stopBack.position.set(-12, 1.3, 16.2);
-    const stopStripe = new THREE.Mesh(new THREE.BoxGeometry(5.05, 0.35, 0.3), new THREE.MeshBasicMaterial({ color: 0xe6b830 }));
-    stopStripe.position.set(-12, 1.5, 16.2);
+    // Courtyard Props: Bus Stop w/ Yellow Tram Stripe, Abandoned Soviet Cars, Trees, Streetlamps, Debris!
+    const stopRoof = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.28, 2.6), concMat); stopRoof.position.set(-12, 2.8, 15);
+    const stopBack = new THREE.Mesh(new THREE.BoxGeometry(5.2, 2.6, 0.25), new THREE.MeshStandardMaterial({ color: 0x354452, roughness: 0.8 })); stopBack.position.set(-12, 1.3, 16.2);
+    const stopStripe = new THREE.Mesh(new THREE.BoxGeometry(5.24, 0.36, 0.3), new THREE.MeshBasicMaterial({ color: 0xe6b830 })); stopStripe.position.set(-12, 1.5, 16.2);
     mainGroup.add(stopRoof, stopBack, stopStripe);
-    addBoxCollider(-12, 15.5, 5, 1.8);
+    addBoxCollider(-12, 15.5, 5.2, 1.8);
 
-    // Apple tree with swing
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.5, 4.5, 7), new THREE.MeshLambertMaterial({ color: 0x4a3525 }));
-    trunk.position.set(11, 2.25, 8);
-    const leaves = new THREE.Mesh(new THREE.DodecahedronGeometry(2.8, 0), new THREE.MeshLambertMaterial({ color: 0x2d4a2b }));
-    leaves.position.set(11, 5.2, 8);
-    mainGroup.add(trunk, leaves);
-    addBoxCollider(11, 8, 1.2, 1.2);
+    // Abandoned Soviet cars (Lada / UAZ)
+    addCar(mainGroup, 11.5, 14.5, -0.45, 0x4f6354); // Olive Soviet car inside yard
+    addCar(mainGroup, -11, 29, 0.65, 0x6e3a32);     // Rusted red sedan outside gates
+    addCar(mainGroup, 15, 31, -1.2, 0x5c6670);      // Grey panel van outside gates
 
-    // Floodlight Tower (controlled by Basement Power!)
-    const towerPole = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.25, 9, 6), fenceMat);
-    towerPole.position.set(8, 4.5, -8);
-    const towerHead = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.6, 0.6), new THREE.MeshBasicMaterial({ color: 0xfff2cc }));
-    towerHead.position.set(8, 9.1, -8);
-    floodLight = new THREE.SpotLight(0xfff4d6, 0, 58, Math.PI / 2.6, 0.5, 1.0);
-    floodLight.position.set(8, 9.0, -8);
+    // Gnarled Trees & Apple Tree
+    addTree(mainGroup, 13.5, 4.5, 1.15);
+    addTree(mainGroup, -14.5, 4.0, 1.05);
+    addTree(mainGroup, -16, -6, 1.25);
+    addTree(mainGroup, 16.5, -5, 1.1);
+    addTree(mainGroup, -29, 18, 1.35);
+    addTree(mainGroup, 29, 17, 1.3);
+
+    // Streetlamps with atmospheric glow halos!
+    addStreetLamp(mainGroup, -7.5, 19.5, tex, 0xffc870);
+    addStreetLamp(mainGroup, 7.5, 19.5, tex, 0xffc870);
+    addStreetLamp(mainGroup, -9.5, -5.5, tex, 0x99d6ff);
+    addStreetLamp(mainGroup, 9.5, -5.5, tex, 0x99d6ff);
+
+    // Debris & concrete blocks
+    for (const [dx, dz] of [[-5, 16], [5.5, 18], [-17, 11], [17, 10], [-3, 28], [4, 29]]) {
+      const rub = new THREE.Mesh(new THREE.DodecahedronGeometry(0.65, 0), pillarMat);
+      rub.position.set(dx, 0.35, dz); rub.scale.set(1.4, 0.7, 1.1); rub.rotation.y = dx;
+      mainGroup.add(rub);
+    }
+
+    // Floodlight Tower (Basement Power!)
+    const towerPole = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 9.5, 8), trimMat);
+    towerPole.position.set(8.5, 4.75, -8.5);
+    const towerHead = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.65, 0.65), new THREE.MeshBasicMaterial({ color: 0xfff2cc }));
+    towerHead.position.set(8.5, 9.6, -8.5);
+    floodLight = new THREE.SpotLight(0xfff4d6, 0, 62, Math.PI / 2.4, 0.5, 1.0);
+    floodLight.position.set(8.5, 9.5, -8.5);
     floodLight.target.position.set(0, 0, 14);
     mainGroup.add(towerPole, towerHead, floodLight, floodLight.target);
 
-    // Surrounding Seversk Soviet Panel Blocks (for atmosphere & daytime sorties!)
-    const blockMat = new THREE.MeshLambertMaterial({ map: tex.concrete });
+    // Surrounding Soviet Panel High-Rises (Панельки Северска!)
+    const panelMat = new THREE.MeshStandardMaterial({ map: tex.panelka, roughness: 0.85 });
     const outerBlocks = [
-      [-45, 38, 18, 16, 12], [44, 40, 20, 18, 12], [0, 56, 26, 15, 12],
-      [-52, -6, 14, 15, 22], [52, -4, 14, 17, 22], [-42, -42, 22, 14, 14], [42, -42, 20, 16, 14]
+      [-46, 38, 22, 24, 14], [46, 40, 24, 28, 14], [0, 58, 30, 26, 14],
+      [-52, -6, 16, 22, 26], [52, -4, 16, 26, 26], [-42, -44, 24, 22, 16], [42, -44, 24, 24, 16]
     ];
     for (const [x,z,w,h,d] of outerBlocks) {
-      const b = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), blockMat);
-      b.position.set(x, h/2, z);
-      mainGroup.add(b);
+      const b = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), panelMat);
+      b.position.set(x, h/2, z); b.receiveShadow = true;
+      const roofShaft = new THREE.Mesh(new THREE.BoxGeometry(w*0.25, 3.2, d*0.3), concMat);
+      roofShaft.position.set(x, h + 1.6, z);
+      mainGroup.add(b, roofShaft);
       addBoxCollider(x, z, w, d);
     }
 
-    // Sortie objective & optional beacons (shown during daytime sortie!)
+    // Sortie Beacons
     const mkBeacon = (col) => {
       const g = new THREE.Group();
       const pillar = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.18, 0.65, 18, 10, 1, true),
-        new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.35, side: THREE.DoubleSide })
+        new THREE.CylinderGeometry(0.18, 0.68, 20, 10, 1, true),
+        new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.36, side: THREE.DoubleSide })
       );
-      pillar.position.y = 9;
-      const boxM = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.9), new THREE.MeshBasicMaterial({ color: col }));
+      pillar.position.y = 10;
+      const boxM = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.95, 0.95), new THREE.MeshBasicMaterial({ color: col }));
       boxM.position.y = 0.7;
-      g.add(pillar, boxM);
-      g.visible = false;
+      g.add(pillar, boxM); g.visible = false;
       mainGroup.add(g);
       return g;
     };
     sortieMarkers = [mkBeacon(0x45d9ff), mkBeacon(0xffcf40)];
   }
 
+  // ================= ARTICULATED HUMANOID ZOMBIES & TOWERING BOSSES =================
   function createEnemyMesh(typeDef, isBoss, bossNum){
     const g = new THREE.Group();
-    const s = isBoss ? 2.15 : (typeDef.scale || 1.0);
-    const col = isBoss ? 0x6e1f2a : typeDef.color;
-    const mat = new THREE.MeshLambertMaterial({
-      color: col,
-      transparent: typeDef.id === "whisper",
-      opacity: typeDef.id === "whisper" ? 0.32 : 1.0
-    });
-    const dark = new THREE.MeshLambertMaterial({ color: 0x1b1e24 });
-    const eyeCol = isBoss ? 0xff2233 : (typeDef.cat === "heavy" ? 0xff8800 : (typeDef.cat === "special" ? 0x80d4ff : 0xc8ff66));
-    const eyeMat = new THREE.MeshBasicMaterial({ color: eyeCol });
+    const s = isBoss ? 2.25 : (typeDef.scale || 1.0);
+    const skinCol = isBoss ? 0x5c363a : (typeDef.id === "drowned" ? 0x456b6e : 0x73826d);
+    const coatCol = isBoss ? 0x2b1418 : typeDef.color;
+    const isWhisp = typeDef.id === "whisper";
+
+    const skinM = new THREE.MeshStandardMaterial({ color: skinCol, roughness: 0.85, transparent: isWhisp, opacity: isWhisp ? 0.32 : 1 });
+    const coatM = new THREE.MeshStandardMaterial({ color: coatCol, roughness: 0.92, transparent: isWhisp, opacity: isWhisp ? 0.28 : 1 });
+    const pantM = new THREE.MeshStandardMaterial({ color: 0x1e2228, roughness: 0.95, transparent: isWhisp, opacity: isWhisp ? 0.28 : 1 });
+    const eyeCol = isBoss ? 0xff2233 : (typeDef.cat === "heavy" ? 0xff8800 : (typeDef.cat === "special" ? 0x66e0ff : 0xd0ff44));
+    const eyeM = new THREE.MeshBasicMaterial({ color: eyeCol });
 
     if (typeDef.id === "crawler") {
-      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.7*s, 0.35*s, 1.1*s), mat);
-      torso.position.y = 0.25*s;
-      const head = new THREE.Mesh(new THREE.BoxGeometry(0.42*s, 0.38*s, 0.42*s), mat);
-      head.position.set(0, 0.42*s, 0.55*s);
-      g.add(torso, head);
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.62*s, 0.32*s, 1.05*s), coatM); torso.position.y = 0.22*s;
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.38*s, 0.34*s, 0.38*s), skinM); head.position.set(0, 0.38*s, 0.56*s);
+      const e1 = new THREE.Mesh(new THREE.BoxGeometry(0.07*s, 0.05*s, 0.04*s), eyeM); e1.position.set(-0.09*s, 0.41*s, 0.75*s);
+      const e2 = e1.clone(); e2.position.x = 0.09*s;
+      g.add(torso, head, e1, e2);
     } else {
-      const legs = new THREE.Mesh(new THREE.BoxGeometry(0.55*s, 0.85*s, 0.35*s), dark);
-      legs.position.y = 0.42*s;
-      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.68*s, 0.82*s, 0.4*s), mat);
-      torso.position.y = 1.22*s;
-      const head = new THREE.Mesh(new THREE.BoxGeometry(0.44*s, 0.44*s, 0.44*s), mat);
-      head.position.y = 1.88*s;
-      const e1 = new THREE.Mesh(new THREE.BoxGeometry(0.08*s, 0.06*s, 0.05*s), eyeMat);
-      e1.position.set(-0.1*s, 1.92*s, 0.22*s);
-      const e2 = e1.clone(); e2.position.x = 0.1*s;
-      const armL = new THREE.Mesh(new THREE.BoxGeometry(0.18*s, 0.65*s, 0.18*s), mat);
-      armL.position.set(-0.46*s, 1.32*s, 0.28*s); armL.rotation.x = -1.1;
-      const armR = armL.clone(); armR.position.x = 0.46*s;
-      g.add(legs, torso, head, e1, e2, armL, armR);
-      g.userData.head = head;
-      g.userData.armL = armL;
-      g.userData.armR = armR;
+      // Articulated legs
+      const legL = new THREE.Mesh(new THREE.BoxGeometry(0.22*s, 0.86*s, 0.24*s), pantM);
+      legL.position.set(-0.16*s, 0.43*s, 0); legL.castShadow = true;
+      const legR = legL.clone(); legR.position.x = 0.16*s;
+
+      // Hunched tattered torso + coat shoulders
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.62*s, 0.78*s, 0.36*s), coatM);
+      torso.position.set(0, 1.2*s, 0.04*s); torso.rotation.x = 0.14; torso.castShadow = true;
+      const chestBlood = new THREE.Mesh(new THREE.BoxGeometry(0.32*s, 0.32*s, 0.38*s), new THREE.MeshStandardMaterial({ color: 0x5c1118, roughness: 0.7 }));
+      chestBlood.position.set(0.05*s, 1.22*s, 0.05*s);
+
+      // Head + sunken glowing eyes + jaw
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.38*s, 0.42*s, 0.38*s), skinM);
+      head.position.set(0, 1.82*s, 0.12*s); head.castShadow = true;
+      const e1 = new THREE.Mesh(new THREE.BoxGeometry(0.08*s, 0.055*s, 0.04*s), eyeM);
+      e1.position.set(-0.09*s, 1.86*s, 0.31*s);
+      const e2 = e1.clone(); e2.position.x = 0.09*s;
+
+      // Articulated reaching arms
+      const armL = new THREE.Mesh(new THREE.BoxGeometry(0.16*s, 0.72*s, 0.16*s), coatM);
+      armL.position.set(-0.42*s, 1.38*s, 0.28*s); armL.rotation.x = -1.15; armL.castShadow = true;
+      const armR = armL.clone(); armR.position.x = 0.42*s;
+
+      g.add(legL, legR, torso, chestBlood, head, e1, e2, armL, armR);
+      g.userData = { head, armL, armR, legL, legR, torso, skinM, coatM };
 
       if (typeDef.id === "lantern") {
-        const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffcc33 }));
-        lamp.position.set(0.55*s, 1.4*s, 0.55*s);
-        g.add(lamp);
+        const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), new THREE.MeshBasicMaterial({ color: 0xffcc33 }));
+        lamp.position.set(0.55*s, 1.35*s, 0.58*s);
+        const lpt = new THREE.PointLight(0xffbb33, 1.6, 12); lpt.position.copy(lamp.position);
+        g.add(lamp, lpt);
       }
+
       if (isBoss) {
-        // Distinct boss silhouette signature!
-        const crown = new THREE.Mesh(
-          bossNum === 1 ? new THREE.ConeGeometry(0.75, 1.2, 10) : new THREE.BoxGeometry(1.6, 0.65, 0.7),
-          new THREE.MeshBasicMaterial({ color: bossNum === 5 ? 0xff6600 : 0xd4af37 })
-        );
-        crown.position.set(0, 2.3*s, -0.35*s);
-        g.add(crown);
+        // Towering Boss Signature Prop!
+        if (bossNum === 1) {
+          // Звонарь: Giant cast-bronze ribbed bell strapped to his back + glowing red clapper!
+          const bronze = new THREE.MeshStandardMaterial({ color: 0x9e7a34, metalness: 0.78, roughness: 0.32 });
+          const bell = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 1.25, 1.85, 14), bronze);
+          bell.position.set(0, 1.9*s, -0.52*s); bell.rotation.x = -0.25; bell.castShadow = true;
+          const rim = new THREE.Mesh(new THREE.TorusGeometry(1.22, 0.14, 8, 18), bronze);
+          rim.rotation.x = Math.PI/2 - 0.25; rim.position.set(0, 1.48*s, -0.66*s);
+          const clapper = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 10), new THREE.MeshBasicMaterial({ color: 0xff3b3b }));
+          clapper.position.set(0, 1.4*s, -0.65*s);
+          const bLight = new THREE.PointLight(0xff4422, 2.5, 16); bLight.position.set(0, 2.0*s, 0);
+          g.add(bell, rim, clapper, bLight);
+        } else {
+          // Distinct heavy silhouette for Bosses 2–10 (TVs, masks, ceramic furnace armor, 6 arms, etc.)
+          const acc = new THREE.Mesh(
+            new THREE.BoxGeometry(1.9, 0.85, 0.85),
+            new THREE.MeshStandardMaterial({ color: bossNum === 5 ? 0xff6600 : 0xc9a038, metalness: 0.6, roughness: 0.35, emissive: 0x331100 })
+          );
+          acc.position.set(0, 2.05*s, -0.35*s);
+          const bLight = new THREE.PointLight(0xff3344, 2.2, 16); bLight.position.set(0, 2.0*s, 0.4);
+          g.add(acc, bLight);
+        }
       }
     }
     mainGroup.add(g);
@@ -1255,17 +1596,52 @@ window.WORLD = (function(){
 
   function createMercMesh(mercDef){
     const g = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.85, 0.38), new THREE.MeshLambertMaterial({ color: mercDef.color }));
-    body.position.y = 1.2;
-    const legs = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.8, 0.32), new THREE.MeshLambertMaterial({ color: 0x262b33 }));
-    legs.position.y = 0.4;
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.4), new THREE.MeshLambertMaterial({ color: 0xd9b391 }));
-    head.position.y = 1.85;
-    const helm = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.18, 0.44), new THREE.MeshLambertMaterial({ color: 0x2b362b }));
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.82, 0.36), new THREE.MeshStandardMaterial({ color: mercDef.color, roughness: 0.8 }));
+    body.position.y = 1.2; body.castShadow = true;
+    const legs = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.8, 0.3), new THREE.MeshStandardMaterial({ color: 0x222730, roughness: 0.9 }));
+    legs.position.y = 0.4; legs.castShadow = true;
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.38, 0.38), new THREE.MeshStandardMaterial({ color: 0xd9b391, roughness: 0.75 }));
+    head.position.y = 1.84;
+    const helm = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.18, 0.44), new THREE.MeshStandardMaterial({ color: 0x293628, roughness: 0.7 }));
     helm.position.y = 2.04;
-    g.add(legs, body, head, helm);
+    const gun = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 0.62), new THREE.MeshStandardMaterial({ color: 0x1c1f24, metalness: 0.6 }));
+    gun.position.set(0.36, 1.28, 0.38);
+    g.add(legs, body, head, helm, gun);
     mainGroup.add(g);
     return g;
+  }
+
+  function spawnMuzzleFlash(){
+    muzzleLight.intensity = 3.8;
+    if (muzzleStar) {
+      muzzleStar.material.opacity = 0.95;
+      muzzleStar.material.rotation = Math.random() * Math.PI;
+    }
+    // Eject spinning brass shell casing!
+    const shell = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.008, 0.008, 0.032, 6),
+      new THREE.MeshStandardMaterial({ color: 0xd9b24c, metalness: 0.85, roughness: 0.25 })
+    );
+    const pos = new THREE.Vector3(0.32, -0.15, -0.45).applyMatrix4(camera.matrixWorld);
+    shell.position.copy(pos);
+    const right = new THREE.Vector3(1, 0.4, 0.1).applyQuaternion(camera.quaternion);
+    mainGroup.add(shell);
+    shells.push({ mesh: shell, vx: right.x * (2.2 + Math.random()), vy: 1.5 + Math.random()*0.8, vz: right.z * (2.2 + Math.random()), life: 1.1 });
+  }
+
+  function spawnCorpseAndBlood(e){
+    // Keep mesh for a smooth 6-second ragdoll-like topple fall!
+    corpses.push({ mesh: e.mesh, rot: 0, dir: Math.random() > 0.5 ? 1 : -1, life: 6.0 });
+    // Blood pool decal on ground
+    const decal = new THREE.Mesh(
+      new THREE.CircleGeometry(e.isBoss ? 2.4 : 0.85 + Math.random()*0.4, 12),
+      new THREE.MeshStandardMaterial({ color: 0x4a080d, roughness: 0.18, metalness: 0.15, transparent: true, opacity: 0.85 })
+    );
+    decal.rotation.x = -Math.PI/2;
+    decal.position.set(e.x, 0.035, e.z);
+    mainGroup.add(decal);
+    decals.push({ mesh: decal, life: 24.0 });
+    if (decals.length > 28) { const old = decals.shift(); mainGroup.remove(old.mesh); }
   }
 
   function spawnTracer(from, to, color){
@@ -1273,98 +1649,111 @@ window.WORLD = (function(){
     const mat = new THREE.LineBasicMaterial({ color: color || 0xffe49e, transparent: true, opacity: 0.9 });
     const line = new THREE.Line(geo, mat);
     mainGroup.add(line);
-    tracers.push({ line, life: 0.08 });
+    tracers.push({ line, life: 0.07 });
   }
 
   function spawnBurst(pos, color, count){
     for (let i = 0; i < (count || 8); i++) {
-      const m = new THREE.Mesh(
-        new THREE.BoxGeometry(0.12, 0.12, 0.12),
-        new THREE.MeshBasicMaterial({ color: color || 0xff4433 })
-      );
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), new THREE.MeshBasicMaterial({ color: color || 0xcc1822 }));
       m.position.copy(pos);
       mainGroup.add(m);
-      particles.push({
-        mesh: m,
-        vx: (Math.random()-0.5)*5,
-        vy: 1.5 + Math.random()*3.5,
-        vz: (Math.random()-0.5)*5,
-        life: 0.45 + Math.random()*0.25
-      });
+      particles.push({ mesh: m, vx: (Math.random()-0.5)*5.5, vy: 1.4 + Math.random()*3.2, vz: (Math.random()-0.5)*5.5, life: 0.42 + Math.random()*0.25 });
     }
+  }
+
+  function setQuality(q){
+    qualityMode = q || "high";
+    const dpr = qualityMode === "high" ? Math.min(window.devicePixelRatio || 1, 1.75) : (qualityMode === "medium" ? 1.25 : 0.9);
+    renderer.setPixelRatio(dpr);
+    renderer.shadowMap.enabled = qualityMode !== "low";
+    flashLight.castShadow = qualityMode === "high";
+    sunLight.castShadow = qualityMode !== "low";
+  }
+
+  function setRain(on){
+    rainEnabled = !!on;
+    if (rainPoints) rainPoints.visible = rainEnabled;
   }
 
   function setTimeLighting(gameHour, isBlood, noRedFilter, floodOn){
-    // 06-09 morning (brick/honey), 09-17 day (dusty green), 17-20 sunset (purple), 20-06 night (dark blue or blood-black)
-    let skyCol = 0x0b1326, fogDens = 0.024, sunInt = 0.25, hemiInt = 0.35, sunCol = 0x6080b8;
+    let topC = 0x070e1d, botC = 0x162438, fogC = 0x0e1828, fogD = 0.021, sunI = 0.3, hemiI = 0.32, sunC = 0x6a8cc4;
     const isNight = gameHour >= 20 || gameHour < 6;
 
     if (gameHour >= 6 && gameHour < 9) {
-      skyCol = 0x695044; fogDens = 0.011; sunInt = 0.95; hemiInt = 0.72; sunCol = 0xffc68a;
+      topC = 0x2c3e5e; botC = 0xa86b4c; fogC = 0x6b5248; fogD = 0.011; sunI = 1.2; hemiI = 0.72; sunC = 0xffc68a;
     } else if (gameHour >= 9 && gameHour < 17) {
-      skyCol = 0x4c5952; fogDens = 0.009; sunInt = 1.05; hemiInt = 0.85; sunCol = 0xdce6d5;
+      topC = 0x3b4d52; botC = 0x6d7a72; fogC = 0x56635c; fogD = 0.010; sunI = 1.25; hemiI = 0.85; sunC = 0xe0ead8;
     } else if (gameHour >= 17 && gameHour < 20) {
-      skyCol = 0x3b2c4a; fogDens = 0.015; sunInt = 0.65; hemiInt = 0.52; sunCol = 0xff8a5c;
+      topC = 0x1e1836; botC = 0x80464c; fogC = 0x452f46; fogD = 0.015; sunI = 0.75; hemiI = 0.5; sunC = 0xff8552;
     } else if (isNight && isBlood) {
-      skyCol = noRedFilter ? 0x08090d : 0x1c060a;
-      fogDens = 0.026; sunInt = 0.22; hemiInt = 0.28;
-      sunCol = noRedFilter ? 0x7088a8 : 0xcc2233;
+      topC = noRedFilter ? 0x05070a : 0x1a0308;
+      botC = noRedFilter ? 0x18202c : 0x4a0b14;
+      fogC = noRedFilter ? 0x0a0d14 : 0x22070c;
+      fogD = 0.024; sunI = 0.25; hemiI = 0.26; sunC = noRedFilter ? 0x7088a8 : 0xd92638;
     }
 
-    scene.background.setHex(skyCol);
-    scene.fog.color.setHex(skyCol);
-    scene.fog.density = fogDens;
-    sunLight.intensity = sunInt;
-    sunLight.color.setHex(sunCol);
-    hemiLight.intensity = hemiInt;
+    skyMat.uniforms.topColor.value.setHex(topC);
+    skyMat.uniforms.bottomColor.value.setHex(botC);
+    scene.background.setHex(fogC);
+    scene.fog.color.setHex(fogC);
+    scene.fog.density = fogD;
+    sunLight.intensity = sunI; sunLight.color.setHex(sunC);
+    hemiLight.intensity = hemiI;
 
     moonMesh.visible = isNight || gameHour >= 18;
-    moonMesh.material.color.setHex(isBlood ? 0x070709 : 0xcad8eb);
-    moonHalo.material.opacity = (isBlood && (isNight || gameHour >= 18)) ? 0.92 : 0;
+    moonMesh.material.color.setHex(isBlood ? 0x060608 : 0xd4e2f5);
+    moonHalo.material.opacity = (isBlood && (isNight || gameHour >= 18)) ? 0.95 : 0;
     moonHalo.material.color.setHex(noRedFilter ? 0x99b8d9 : 0xe61c2e);
 
-    ashPoints.material.opacity = (isBlood && isNight) ? 0.8 : 0;
+    ashPoints.material.opacity = (isBlood && isNight) ? 0.85 : 0;
     ashPoints.material.color.setHex(noRedFilter ? 0x22262e : 0xff3b3b);
 
-    if (floodLight) floodLight.intensity = (floodOn && isNight) ? 3.2 : 0;
+    if (floodLight) floodLight.intensity = (floodOn && isNight) ? 3.8 : 0;
   }
 
-  function updateEffects(dt, isBloodNight){
-    // Muzzle flash decay
-    if (muzzleLight.intensity > 0) muzzleLight.intensity = Math.max(0, muzzleLight.intensity - dt * 38);
-    // Core node subtle spin
-    if (nodeCoreMesh) nodeCoreMesh.rotation.y += dt * 1.1;
+  function updateEffects(dt, isBloodNight, ts){
+    if (muzzleLight.intensity > 0) muzzleLight.intensity = Math.max(0, muzzleLight.intensity - dt * 42);
+    if (muzzleStar && muzzleStar.material.opacity > 0) muzzleStar.material.opacity = Math.max(0, muzzleStar.material.opacity - dt * 18);
+    if (nodeCoreMesh) nodeCoreMesh.rotation.y += dt * 1.2;
+    if (roofBeacon) roofBeacon.visible = Math.floor((ts || 0) / 550) % 2 === 0;
 
-    // Tracers
     for (let i = tracers.length - 1; i >= 0; i--) {
       tracers[i].life -= dt;
-      if (tracers[i].life <= 0) {
-        mainGroup.remove(tracers[i].line);
-        tracers[i].line.geometry.dispose();
-        tracers.splice(i, 1);
-      }
+      if (tracers[i].life <= 0) { mainGroup.remove(tracers[i].line); tracers[i].line.geometry.dispose(); tracers.splice(i, 1); }
     }
-    // Burst particles
     for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i];
-      p.life -= dt;
-      p.vy -= 9.8 * dt;
-      p.mesh.position.x += p.vx * dt;
-      p.mesh.position.y = Math.max(0.06, p.mesh.position.y + p.vy * dt);
-      p.mesh.position.z += p.vz * dt;
-      if (p.life <= 0) {
-        mainGroup.remove(p.mesh);
-        particles.splice(i, 1);
-      }
+      const p = particles[i]; p.life -= dt; p.vy -= 9.8 * dt;
+      p.mesh.position.x += p.vx * dt; p.mesh.position.y = Math.max(0.05, p.mesh.position.y + p.vy * dt); p.mesh.position.z += p.vz * dt;
+      if (p.life <= 0) { mainGroup.remove(p.mesh); particles.splice(i, 1); }
     }
-    // Upward red ash on Blood-Black Nights (GDD: «Красная пыль летит вверх»)
+    for (let i = shells.length - 1; i >= 0; i--) {
+      const s = shells[i]; s.life -= dt; s.vy -= 9.8 * dt;
+      s.mesh.position.x += s.vx * dt; s.mesh.position.y = Math.max(0.04, s.mesh.position.y + s.vy * dt); s.mesh.position.z += s.vz * dt;
+      s.mesh.rotation.x += dt * 14; s.mesh.rotation.z += dt * 11;
+      if (s.life <= 0) { mainGroup.remove(s.mesh); shells.splice(i, 1); }
+    }
+    for (let i = corpses.length - 1; i >= 0; i--) {
+      const c = corpses[i]; c.life -= dt;
+      if (c.rot < Math.PI/2) {
+        c.rot = Math.min(Math.PI/2, c.rot + dt * 4.2);
+        c.mesh.rotation.x = -c.rot * c.dir;
+        c.mesh.position.y = -Math.sin(c.rot) * 0.25;
+      }
+      if (c.life <= 0) { mainGroup.remove(c.mesh); corpses.splice(i, 1); }
+    }
+    for (let i = decals.length - 1; i >= 0; i--) {
+      decals[i].life -= dt;
+      if (decals[i].life <= 0) { mainGroup.remove(decals[i].mesh); decals.splice(i, 1); }
+    }
     if (isBloodNight && ashPoints) {
       const arr = ashPoints.geometry.attributes.position.array;
-      for (let i = 1; i < arr.length; i += 3) {
-        arr[i] += dt * 2.2;
-        if (arr[i] > 18) arr[i] = 0.2;
-      }
+      for (let i = 1; i < arr.length; i += 3) { arr[i] += dt * 2.4; if (arr[i] > 20) arr[i] = 0.2; }
       ashPoints.geometry.attributes.position.needsUpdate = true;
+    }
+    if (rainEnabled && rainPoints && qualityMode !== "low") {
+      const arr = rainPoints.geometry.attributes.position.array;
+      for (let i = 1; i < arr.length; i += 3) { arr[i] -= dt * 19; if (arr[i] < 0) arr[i] = 22; }
+      rainPoints.geometry.attributes.position.needsUpdate = true;
     }
   }
 
@@ -1377,28 +1766,15 @@ window.WORLD = (function(){
   }
 
   return {
-    init,
-    getScene: ()=>scene,
-    getCamera: ()=>camera,
-    getRenderer: ()=>renderer,
-    getIntroGroup: ()=>introGroup,
-    getMainGroup: ()=>mainGroup,
-    getViewGroup: ()=>viewGroup,
-    getWeaponMesh: ()=>weaponMesh,
-    getFlashLight: ()=>flashLight,
-    getMuzzleLight: ()=>muzzleLight,
-    getIntroRefs: ()=>introRefs,
-    getBarricadeMeshes: ()=>barricadeMeshes,
-    getInteractables: ()=>interactables,
-    getSortieMarkers: ()=>sortieMarkers,
-    setWeaponModel,
-    createEnemyMesh,
-    createMercMesh,
-    spawnTracer,
-    spawnBurst,
-    setTimeLighting,
-    updateEffects,
-    checkCollision,
+    init, setQuality, setRain,
+    getScene: ()=>scene, getCamera: ()=>camera, getRenderer: ()=>renderer,
+    getIntroGroup: ()=>introGroup, getMainGroup: ()=>mainGroup, getViewGroup: ()=>viewGroup,
+    getWeaponMesh: ()=>weaponMesh, getFlashLight: ()=>flashLight, getMuzzleLight: ()=>muzzleLight,
+    getIntroRefs: ()=>introRefs, getBarricadeMeshes: ()=>barricadeMeshes,
+    getInteractables: ()=>interactables, getSortieMarkers: ()=>sortieMarkers,
+    setWeaponModel, createEnemyMesh, createMercMesh,
+    spawnMuzzleFlash, spawnCorpseAndBlood, spawnTracer, spawnBurst,
+    setTimeLighting, updateEffects, checkCollision,
     render: ()=>renderer.render(scene, camera)
   };
 })();
@@ -1468,7 +1844,7 @@ window.WORLD = (function(){
       credits: 200, parts: 2, xp: 0, level: 1, skillPts: 0,
       skills: { stamina: 0, comms: 0, repair: 0 },
       difficulty: 'duty', timeSpeed: 6,
-      noRedFilter: false, mirrorHud: false, autoFire: false, muted: false, fov: 75,
+      noRedFilter: false, mirrorHud: false, autoFire: false, muted: false, fov: 75, quality: 'high', rain: true,
       nodeHp: 300, barricades: [100, 100, 100, 100],
       ownedWeapons: ['glock18', 'p2000', 'knife'],
       equipped: { primary: null, pistol: 'glock18', melee: 'knife' },
@@ -1548,6 +1924,8 @@ window.WORLD = (function(){
   function applySettings(){
     document.body.classList.toggle('mirror-hud', !!state.mirrorHud);
     S.setMuted(!!state.muted);
+    W.setQuality(state.quality || 'high');
+    W.setRain(state.rain !== false);
     const cam = W.getCamera();
     if (cam) { cam.fov = player.aiming ? (state.fov / getAimZoom()) : state.fov; cam.updateProjectionMatrix(); }
   }
@@ -1696,7 +2074,7 @@ window.WORLD = (function(){
     W.getMainGroup().visible = true;
     W.getViewGroup().visible = true;
 
-    player.x = 0; player.z = 6; player.yaw = Math.PI; player.pitch = 0;
+    if (isNightNow() || state.sec >= 830) { player.x = 0; player.z = 9; player.yaw = Math.PI; player.pitch = 0.02; } else { player.x = -3.8; player.z = 11.5; player.yaw = -0.22; player.pitch = 0.06; }
     player.hp = player.maxHp; player.downed = false;
     player.revivesLeft = D.DIFFICULTIES[state.difficulty].revives;
 
@@ -1855,7 +2233,7 @@ window.WORLD = (function(){
       if (player.heat >= 100) { player.overheated = 3.0; showSubtitle('Перегрев ствола! Охлаждение 3 с…', true, 3000); }
     }
     S.shoot(w);
-    if (w.slot !== 'melee') W.getMuzzleLight().intensity = w.silenced ? 1.2 : 3.4;
+    if (w.slot !== 'melee') W.spawnMuzzleFlash();
 
     const pellets = w.pellets || 1;
     const cam = W.getCamera();
@@ -1910,7 +2288,7 @@ window.WORLD = (function(){
   function damageEnemy(e, dmg, knock, stun, hitPt){
     if (!e.isBoss && e.def.id === 'foundry' && e.foundryPause <= 0) dmg *= 0.5;
     if (e.isBoss && e.shielded && player.bellActiveTimer <= 0) dmg *= 0.25;
-    e.hp -= dmg;
+    e.hp -= dmg; e.hitFlash = 0.14; if (e.mesh.userData && e.mesh.userData.coatM) e.mesh.userData.coatM.emissive.setHex(0x881111);
     if (stun > 0 && !e.isBoss) e.stunTimer = Math.max(e.stunTimer, stun);
     if (knock > 0 && !e.isBoss && e.def.cat !== 'heavy') {
       const dx = e.x - player.x, dz = e.z - player.z, len = Math.hypot(dx, dz) || 1;
@@ -1934,8 +2312,8 @@ window.WORLD = (function(){
   }
 
   function killEnemy(e){
-    W.getMainGroup().remove(e.mesh);
-    W.spawnBurst(new THREE.Vector3(e.x, 1.1, e.z), 0xaa1d24, 12);
+    W.spawnCorpseAndBlood(e);
+    W.spawnBurst(new THREE.Vector3(e.x, 1.1, e.z), 0xaa1d24, 14);
     const rew = e.def.reward;
     state.credits += rew; dawnStats.kills++; dawnStats.killCredits += rew;
     if (e.isBoss) {
@@ -2118,7 +2496,8 @@ window.WORLD = (function(){
         }
       }
       e.mesh.position.set(e.x, 0, e.z); e.mesh.lookAt(tx, 0, tz);
-      if (e.mesh.userData.armL) { const sw = Math.sin(ts * 0.008 + e.x) * 0.35; e.mesh.userData.armL.rotation.x = -1.1 + sw; e.mesh.userData.armR.rotation.x = -1.1 - sw; }
+      if (e.hitFlash > 0) { e.hitFlash -= dt; if (e.hitFlash <= 0 && e.mesh.userData && e.mesh.userData.coatM) e.mesh.userData.coatM.emissive.setHex(0x000000); }
+      if (e.mesh.userData && e.mesh.userData.armL) { const rate = e.def.speed > 3 ? 0.015 : 0.0085; const sw = Math.sin(ts * rate + e.x) * 0.48; e.mesh.userData.armL.rotation.x = -1.15 + sw; e.mesh.userData.armR.rotation.x = -1.15 - sw; if (e.mesh.userData.legL) { e.mesh.userData.legL.rotation.x = -sw * 0.9; e.mesh.userData.legR.rotation.x = sw * 0.9; } }
     }
 
     for (const m of mercs) {
@@ -2141,7 +2520,7 @@ window.WORLD = (function(){
     updateInteractPrompt();
     const dd = getDayDef();
     W.setTimeLighting(getGameHour(), dd.bl, state.noRedFilter, state.powerOn.flood);
-    W.updateEffects(dt, dd.bl && isNightNow());
+    W.updateEffects(dt, dd.bl && isNightNow(), ts);
     updateHud();
     drawMinimap();
     W.render();
@@ -2477,7 +2856,9 @@ window.WORLD = (function(){
         '<button class="btn ' + (state.autoFire?'good':'') + '" onclick="window._setOpt(\'autoFire\',' + (!state.autoFire) + ')">Автоогонь: ' + (state.autoFire?'ВКЛ':'ВЫКЛ') + '</button>' +
         '<button class="btn ' + (state.mirrorHud?'primary':'') + '" onclick="window._setOpt(\'mirrorHud\',' + (!state.mirrorHud) + ')">Зеркальный HUD: ' + (state.mirrorHud?'ВКЛ':'ВЫКЛ') + '</button>' +
         '<button class="btn ' + (state.noRedFilter?'primary':'') + '" onclick="window._setOpt(\'noRedFilter\',' + (!state.noRedFilter) + ')">Без красного фильтра: ' + (state.noRedFilter?'ВКЛ':'ВЫКЛ') + '</button>' +
-        '<button class="btn ' + (state.muted?'danger':'') + '" onclick="window._setOpt(\'muted\',' + (!state.muted) + ')">Звук: ' + (state.muted?'ВЫКЛ':'ВКЛ') + '</button></div></div>' +
+        '<button class="btn ' + (state.muted?'danger':'') + '" onclick="window._setOpt(\'muted\',' + (!state.muted) + ')">Звук: ' + (state.muted?'ВЫКЛ':'ВКЛ') + '</button>' +
+        '<button class="btn ' + (state.rain!==false?'primary':'') + '" onclick="window._setOpt(\'rain\',' + (state.rain===false) + ')">Дождь: ' + (state.rain!==false?'ВКЛ':'ВЫКЛ') + '</button>' +
+        '<button class="btn" onclick="window._setOpt(\'quality\',\'' + (state.quality==='high'?'medium':(state.quality==='medium'?'low':'high')) + '\')">Графика: ' + (state.quality==='high'?'Высокая':(state.quality==='medium'?'Средняя':'Низкая')) + '</button></div></div>' +
         (fromGame ? '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn good" onclick="window._saveManual()">💾 Сохранить</button><button class="btn" onclick="window._openCalFromPause()">📅 К выбору дня</button><button class="btn danger" onclick="window._exitToMenu()">В главное меню</button></div>' : '');
     };
     window._setOpt = (k, v) => { state[k] = v; applySettings(); saveGame(); render(); };
